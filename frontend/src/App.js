@@ -1490,7 +1490,8 @@ const Admin = () => {
                               <th className="text-left text-amber-400 pb-2">Cidade</th>
                               <th className="text-left text-amber-400 pb-2">Moto</th>
                               <th className="text-left text-amber-400 pb-2">Status</th>
-                              <th className="text-left text-amber-400 pb-2">Ação</th>
+                              <th className="text-left text-amber-400 pb-2">Pagamento</th>
+                              <th className="text-left text-amber-400 pb-2">Excluir</th>
                             </tr>
                           </thead>
                           <tbody>
