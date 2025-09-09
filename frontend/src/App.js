@@ -1551,6 +1551,11 @@ const Admin = () => {
                                 <td className="text-amber-100 py-3">{reg.registration_number}</td>
                                 <td className="text-amber-100 py-3">{reg.full_name}</td>
                                 <td className="text-amber-100 py-3">{reg.city}</td>
+                                <td className="text-amber-100 py-3">
+                                  <Badge variant="outline" className="border-amber-500/30 text-amber-200">
+                                    {reg.shirt_size}
+                                  </Badge>
+                                </td>
                                 <td className="text-amber-100 py-3">{reg.motorcycle_model}</td>
                                 <td className="py-3">
                                   {reg.payment_status === 'paid' ? (
