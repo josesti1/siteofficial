@@ -1520,6 +1520,15 @@ const Admin = () => {
                                     {reg.payment_status === 'paid' ? 'Marcar como Não Pago' : 'Marcar como Pago'}
                                   </Button>
                                 </td>
+                                <td className="py-3">
+                                  <Button
+                                    size="sm"
+                                    onClick={() => handleDeleteRegistration(reg.id, reg.full_name)}
+                                    className="bg-red-600 hover:bg-red-700 text-white font-bold"
+                                  >
+                                    🗑️ Excluir
+                                  </Button>
+                                </td>
                               </tr>
                             ))}
                           </tbody>
