@@ -475,25 +475,42 @@ const Registration = () => {
                   <div className="flex items-start space-x-3">
                     <div className="text-amber-400 text-xl">⚠️</div>
                     <div>
-                      <h4 className="text-amber-400 font-bold text-lg mb-2">Atenção!</h4>
-                      <p className="text-amber-100 mb-3">
-                        Para confirmar sua inscrição, realize o depósito/transferência no valor exato da sua inscrição:
+                      <h4 className="text-amber-400 font-bold text-lg mb-3">Atenção – Pagamento da Inscrição</h4>
+                      <p className="text-amber-100 mb-4">
+                        No momento da inscrição, foi gerado um número sequencial exclusivo, que também define o valor exato a ser pago.
                       </p>
-                      <div className="bg-amber-400/20 border border-amber-400/40 rounded p-3 mb-3">
-                        <div className="flex items-center space-x-2">
-                          <span className="text-amber-400 text-lg">👉</span>
-                          <span className="text-amber-100 font-bold text-lg">
-                            Valor a ser pago: Gs. {registrationResult.registration_number}
-                          </span>
+                      <div className="bg-amber-400/20 border border-amber-400/40 rounded p-4 mb-4">
+                        <div className="text-center">
+                          <div className="text-amber-100 text-sm mb-1">Seu número da inscrição:</div>
+                          <div className="text-amber-400 font-bold text-2xl">
+                            {registrationResult.registration_number}
+                          </div>
+                          <div className="text-amber-100 text-sm mt-1 mb-3">↓</div>
+                          <div className="text-amber-100 text-sm mb-1">Valor exato a pagar:</div>
+                          <div className="text-amber-400 font-bold text-2xl">
+                            Gs. {registrationResult.registration_number}
+                          </div>
                         </div>
-                        <p className="text-amber-200 text-sm mt-1 ml-7">
-                          (Número da sua inscrição: {registrationResult.registration_number})
+                      </div>
+                      <div className="bg-slate-800 border border-amber-500/20 rounded p-3 mb-4">
+                        <p className="text-amber-200 text-sm mb-2">
+                          <strong>Como funciona:</strong>
+                        </p>
+                        <p className="text-amber-100 text-sm mb-2">
+                          Cada inscrição gera automaticamente um número sequencial único que também define o valor exato a ser pago.
+                        </p>
+                        <p className="text-amber-100 text-sm">
+                          🔹 O número da inscrição e o valor da inscrição são o mesmo<br/>
+                          🔹 O que muda de um inscrito para outro é apenas o final (...001, ...002, ...003)<br/>
+                          🔹 Isso garante que cada pagamento seja único e fácil de identificar
                         </p>
                       </div>
-                      <p className="text-amber-100 text-sm">
-                        Este valor único serve como identificador do seu pagamento. Caso não seja pago exatamente, 
-                        poderá haver atraso na confirmação da sua inscrição.
-                      </p>
+                      <div className="bg-red-500/10 border border-red-500/30 rounded p-3">
+                        <p className="text-red-200 text-sm">
+                          <strong>⚠️ Importante:</strong> Pague exatamente o valor informado. 
+                          Qualquer valor diferente pode atrasar a confirmação da sua inscrição.
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </div>
