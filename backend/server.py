@@ -209,7 +209,7 @@ async def create_registration(registration: RegistrationCreate):
         raise HTTPException(status_code=400, detail="Document already registered for this event")
     
     # Generate registration number
-    reg_number = await generate_registration_number(registration.event_id, event.get("prefix", "250"))
+    reg_number = await generate_registration_number(registration.event_id, event["price"])
     
     # Create registration
     reg_data = registration.dict()
