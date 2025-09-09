@@ -67,6 +67,7 @@ class EventCreate(BaseModel):
     price: float
     prefix: str = "250"
     status: str = "published"
+    flyer_url: Optional[str] = None
 
 class Registration(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
