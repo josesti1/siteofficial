@@ -364,6 +364,15 @@ async def admin_update_payment_status(registration_id: str, status: str, current
     
     return Registration(**updated_registration)
 
+@api_router.delete("/admin/registrations/{registration_id}")
+async def admin_delete_registration(registration_id: str, current_admin=Depends(get_current_admin)):
+    existing_registration = await db.registrations.find_one({"id": registration_id})
+    if not existing_registration:
+        raise HTTPException(status_code=404, detail="Registration not found")
+    
+    await db.registrations.delete_one({"id": registration_id})
+    return {"message": "Registration deleted successfully"}
+
 @api_router.delete("/admin/cleanup")
 async def admin_cleanup_data(current_admin=Depends(get_current_admin)):
     # Delete all registrations first
