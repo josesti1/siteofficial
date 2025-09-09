@@ -364,16 +364,15 @@ async def admin_update_payment_status(registration_id: str, status: str, current
     
     return Registration(**updated_registration)
 
-@api_router.put("/admin/payment-config")
-async def admin_update_payment_config(config: PaymentConfig, current_admin=Depends(get_current_admin)):
-    config_data = config.dict()
-    config_data["id"] = str(uuid.uuid4())
-    config_data["created_at"] = datetime.now(timezone.utc)
+@api_router.delete("/admin/cleanup")
+async def admin_cleanup_data(current_admin=Depends(get_current_admin)):
+    # Delete all registrations first
+    await db.registrations.delete_many({})
     
-    await db.payment_config.delete_many({})  # Remove existing config
-    await db.payment_config.insert_one(config_data)
+    # Delete all events
+    await db.events.delete_many({})
     
-    return config
+    return {"message": "All events and registrations have been deleted successfully"}
 
 # Include the router in the main app
 app.include_router(api_router)
