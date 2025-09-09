@@ -1123,6 +1123,40 @@ const Admin = () => {
     }
   };
 
+  const handleDeleteRegistration = async (registrationId, participantName) => {
+    // Primeira confirmação
+    const firstConfirm = window.confirm(
+      `Tem certeza que deseja excluir a inscrição de "${participantName}"?\n\nEsta ação removerá todos os dados do participante.`
+    );
+    
+    if (!firstConfirm) return;
+    
+    // Segunda confirmação (mais enfática)
+    const secondConfirm = window.confirm(
+      `⚠️ ATENÇÃO: AÇÃO IRREVERSÍVEL! ⚠️\n\nConfirma a exclusão DEFINITIVA da inscrição de "${participantName}"?\n\nTodos os dados serão perdidos permanentemente!\n\nClique "OK" apenas se tem ABSOLUTA CERTEZA.`
+    );
+    
+    if (!secondConfirm) return;
+    
+    try {
+      await axios.delete(`${API}/admin/registrations/${registrationId}`);
+      toast({
+        title: "Inscrição excluída",
+        description: `A inscrição de "${participantName}" foi excluída com sucesso.`,
+      });
+      if (selectedEvent) {
+        fetchRegistrations(selectedEvent.id);
+      }
+    } catch (error) {
+      const errorMessage = error.response?.data?.detail || "Não foi possível excluir a inscrição.";
+      toast({
+        title: "Erro na exclusão",
+        description: errorMessage,
+        variant: "destructive",
+      });
+    }
+  };
+
   useEffect(() => {
     const token = localStorage.getItem('admin_token');
     if (token) {
