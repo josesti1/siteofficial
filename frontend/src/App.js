@@ -195,7 +195,7 @@ const Home = () => {
     const handleKeyDown = (e) => {
       if (selectedImage) {
         if (e.key === 'Escape') closeLightbox();
-        if (e.key === 'ArrowRight') nextImage();
+        if (e.key === 'ArrowRight' || e.key === 'Enter') nextImage();
         if (e.key === 'ArrowLeft') prevImage();
       }
     };
