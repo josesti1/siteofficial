@@ -101,3 +101,77 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: |
+  Implementar melhorias na lista pública de inscritos e completar funcionalidade do lightbox da galeria:
+  1. Adicionar coluna "Grupo" na lista pública de inscritos
+  2. Formatar coluna "Data da Inscrição" para mostrar apenas DD/MM/AAAA (sem horário)
+  3. Completar funcionalidade do lightbox com overlay 80%, animações ≤200ms, tecla Enter para avançar
+
+backend:
+  - task: "Adicionar campo 'group' ao endpoint público de registrations"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Modificado endpoint /api/registrations/public/{event_id} para incluir campo 'group' e ajustar formato da data para DD/MM/AAAA (sem horário)"
+
+  - task: "Ajustar formato da data no endpoint público"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Alterado formato da data de '%d/%m/%Y %H:%M' para '%d/%m/%Y' no endpoint público"
+
+frontend:
+  - task: "Adicionar coluna 'Grupo' na tabela da lista pública"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/App.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Adicionada coluna 'Grupo' na tabela de registrations públicas, testado via screenshot e funcionando corretamente"
+
+  - task: "Melhorar lightbox da galeria com animações e tecla Enter"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/App.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Lightbox atualizado com overlay 80%, animações de 200ms, tecla Enter para avançar, e melhor acessibilidade. Testado via screenshot com sucesso"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Adicionar campo 'group' ao endpoint público de registrations"
+    - "Ajustar formato da data no endpoint público"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "Implementadas melhorias na lista pública (coluna Grupo + formato data DD/MM/AAAA) e completado lightbox com animações e tecla Enter. Frontend testado com sucesso via screenshots. Backend precisa ser testado para confirmar mudanças no endpoint público."
