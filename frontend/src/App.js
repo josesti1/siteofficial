@@ -171,11 +171,12 @@ const Home = () => {
       {/* Hero Section */}
       <section className="relative h-[70vh] bg-gradient-to-br from-slate-900 via-slate-800 to-amber-900/20 flex items-center">
         <div 
-          className="absolute inset-0 bg-cover bg-center opacity-20"
+          className="absolute inset-0 bg-cover bg-center opacity-30"
           style={{
-            backgroundImage: `url(${galleryImages[3]})`
+            backgroundImage: `url(https://customer-assets.emergentagent.com/job_936f9a86-dc54-40d8-960d-4076b7195476/artifacts/5ltmftm7_SaveClip.App_469223609_1238350510603333_2735364224202298040_n.jpg)`
           }}
         />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-900/80 to-slate-900/40" />
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl">
             <h1 className="text-5xl md:text-7xl font-bold text-amber-400 mb-6 tracking-tight">
