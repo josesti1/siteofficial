@@ -1062,9 +1062,10 @@ const Admin = () => {
         });
         fetchEvents();
       } catch (error) {
+        const errorMessage = error.response?.data?.detail || "Não foi possível excluir o evento.";
         toast({
-          title: "Erro",
-          description: "Não foi possível excluir o evento.",
+          title: "Erro na exclusão",
+          description: errorMessage,
           variant: "destructive",
         });
       }
