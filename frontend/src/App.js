@@ -332,7 +332,7 @@ const Events = () => {
                       <span>{event.location}</span>
                     </div>
                     <div className="text-2xl font-bold text-amber-400">
-                      R$ {event.price.toFixed(2)}
+                      ₲ {event.price.toLocaleString('es-PY')}
                     </div>
                     <Link to={`/register/${event.id}`}>
                       <Button className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold">
