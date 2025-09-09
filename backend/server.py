@@ -445,7 +445,10 @@ async def admin_cleanup_data(current_admin=Depends(get_current_admin)):
     # Delete all events
     await db.events.delete_many({})
     
-    return {"message": "All events and registrations have been deleted successfully"}
+    # Delete old payment config to force recreation
+    await db.payment_config.delete_many({})
+    
+    return {"message": "All events, registrations and payment config have been deleted successfully"}
 
 @api_router.put("/admin/payment-config")
 async def admin_update_payment_config(config: PaymentConfig, current_admin=Depends(get_current_admin)):
