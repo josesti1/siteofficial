@@ -295,8 +295,7 @@ async def admin_login(login_data: AdminLogin):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.get("/admin/events", response_model=List[Event])
-async def admin_get_events(current_admin=security):
-    await get_current_admin(current_admin)
+async def admin_get_events(current_admin=Depends(get_current_admin)):
     events = await db.events.find().to_list(length=None)
     return [Event(**event) for event in events]
 
