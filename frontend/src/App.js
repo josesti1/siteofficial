@@ -1336,7 +1336,7 @@ const Admin = () => {
                       {events.map((event) => (
                         <div key={event.id} className="bg-slate-900 p-4 rounded-lg border border-amber-500/20">
                           <div className="flex justify-between items-start">
-                            <div className="flex-1">
+                            <div className="flex-1 mr-4">
                               <h3 className="text-amber-400 font-bold text-lg">{event.title}</h3>
                               <p className="text-amber-100 text-sm mb-2">{event.description}</p>
                               <div className="text-amber-200 text-sm">
@@ -1344,8 +1344,25 @@ const Admin = () => {
                                 <span> Local: {event.location}</span> • 
                                 <span> Valor: ₲ {event.price.toLocaleString('es-PY')}</span>
                               </div>
+                              {event.flyer_url && (
+                                <div className="mt-2">
+                                  <span className="text-amber-300 text-xs">Flyer: </span>
+                                  <a href={event.flyer_url} target="_blank" rel="noopener noreferrer" className="text-amber-400 text-xs hover:underline">
+                                    Ver imagem
+                                  </a>
+                                </div>
+                              )}
                             </div>
-                            <div className="flex items-center space-x-2 ml-4">
+                            {event.flyer_url && (
+                              <div className="w-20 h-20 mr-2">
+                                <img 
+                                  src={event.flyer_url} 
+                                  alt={`Flyer - ${event.title}`}
+                                  className="w-full h-full object-cover rounded"
+                                />
+                              </div>
+                            )}
+                            <div className="flex items-center space-x-2">
                               <Badge className={event.status === 'published' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'}>
                                 {event.status === 'published' ? 'Publicado' : 'Rascunho'}
                               </Badge>
