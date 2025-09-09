@@ -19,7 +19,7 @@ import { Calendar, MapPin, Users, CheckCircle, XCircle, Clock, Phone, Instagram,
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-// Gallery images - combining real club photos with motocross stock images
+// Gallery images - Real Moto Trilha Barro Preto photos
 const galleryImages = [
   // Real club photos - Moto Trilha Barro Preto
   "https://customer-assets.emergentagent.com/job_936f9a86-dc54-40d8-960d-4076b7195476/artifacts/ymxts1gt_WhatsApp%20Image%202025-08-28%20at%2021.19.04.jpeg",
@@ -30,11 +30,11 @@ const galleryImages = [
   "https://customer-assets.emergentagent.com/job_936f9a86-dc54-40d8-960d-4076b7195476/artifacts/tfgrvh04_WhatsApp%20Image%202025-08-28%20at%2021.19.02%20%282%29.jpeg",
   "https://customer-assets.emergentagent.com/job_936f9a86-dc54-40d8-960d-4076b7195476/artifacts/n8a33zcq_WhatsApp%20Image%202025-08-28%20at%2021.19.02%20%281%29.jpeg",
   "https://customer-assets.emergentagent.com/job_936f9a86-dc54-40d8-960d-4076b7195476/artifacts/j5o6k7rf_WhatsApp%20Image%202025-08-28%20at%2021.19.02.jpeg",
-  // Stock motocross images
-  "https://images.unsplash.com/photo-1542550546-88afdd84b64f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwxfHxtb3RvY3Jvc3N8ZW58MHx8fHwxNzU3Mzc4ODAzfDA&ixlib=rb-4.1.0&q=85",
-  "https://images.unsplash.com/photo-1585210256590-fc52fd1e8348?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwyfHxtb3RvY3Jvc3N8ZW58MHx8fHwxNzU3Mzc4ODAzfDA&ixlib=rb-4.1.0&q=85",
-  "https://images.unsplash.com/photo-1435244837924-21c508f9db25?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwzfHxtb3RvY3Jvc3N8ZW58MHx8fHwxNzU3Mzc4ODAzfDA&ixlib=rb-4.1.0&q=85",
-  "https://images.unsplash.com/photo-1562732401-e7768620c4c9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHw0fHxtb3RvY3Jvc3N8ZW58MHx8fHwxNzU3Mzc4ODAzfDA&ixlib=rb-4.1.0&q=85"
+  // Latest real club photos - Community events and adventures
+  "https://customer-assets.emergentagent.com/job_936f9a86-dc54-40d8-960d-4076b7195476/artifacts/z4o5z956_WhatsApp%20Image%202025-08-28%20at%2021.19.01%20%281%29.jpeg",
+  "https://customer-assets.emergentagent.com/job_936f9a86-dc54-40d8-960d-4076b7195476/artifacts/xftdrch2_WhatsApp%20Image%202025-08-28%20at%2021.19.01.jpeg",
+  "https://customer-assets.emergentagent.com/job_936f9a86-dc54-40d8-960d-4076b7195476/artifacts/3tglz9o8_WhatsApp%20Image%202025-09-08%20at%2022.11.20%20%281%29.jpeg",
+  "https://customer-assets.emergentagent.com/job_936f9a86-dc54-40d8-960d-4076b7195476/artifacts/vmef84cj_WhatsApp%20Image%202025-09-08%20at%2022.11.20.jpeg"
 ];
 
 // Video links (YouTube embeds)
