@@ -260,6 +260,19 @@ const Home = () => {
                 <p className="text-amber-100">Consulte</p>
               </div>
             </div>
+            
+            <div className="text-center mt-8">
+              <h4 className="text-amber-400 font-semibold mb-4">Siga-nos no Instagram</h4>
+              <a 
+                href="https://www.instagram.com/moto_trilha_barro_preto/?igsh=MWoyc2QxNXkzaTJ3YQ%3D%3D" 
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-amber-100 hover:text-amber-400 transition-colors inline-flex items-center space-x-2"
+              >
+                <Instagram size={24} />
+                <span>@moto_trilha_barro_preto</span>
+              </a>
+            </div>
           </div>
         </div>
       </section>
