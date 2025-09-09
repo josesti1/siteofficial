@@ -194,7 +194,7 @@ const Home = () => {
       {/* Gallery Section */}
       <section className="py-16 bg-slate-900">
         <div className="container mx-auto px-4">
-          <h2 className="text-4xl font-bold text-amber-400 text-center mb-12">Galeria de Aventuras</h2>
+          <h2 className="text-4xl font-bold text-amber-400 text-center mb-12">Galeria</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {galleryImages.map((image, index) => (
               <div 
