@@ -452,7 +452,7 @@ const Registration = () => {
               <div className="bg-slate-900 p-6 rounded-lg">
                 <h3 className="text-amber-400 font-bold text-lg mb-4">Instruções de Pagamento</h3>
                 <div className="space-y-3 text-amber-100">
-                  <div><strong>Valor:</strong> R$ {event.price.toFixed(2)}</div>
+                  <div><strong>Valor:</strong> ₲ {event.price.toLocaleString('es-PY')}</div>
                   <div><strong>Banco:</strong> {paymentConfig.bank_name}</div>
                   <div><strong>Conta:</strong> {paymentConfig.account_number}</div>
                   <div><strong>Titular:</strong> {paymentConfig.account_holder}</div>
