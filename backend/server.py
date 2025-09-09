@@ -326,7 +326,8 @@ async def get_public_registrations(event_id: str):
         {
             "full_name": reg["full_name"],
             "city": reg["city"],
-            "created_at": reg["created_at"].strftime("%d/%m/%Y %H:%M"),
+            "group": reg["group"],
+            "created_at": reg["created_at"].strftime("%d/%m/%Y"),
             "payment_status": reg["payment_status"]
         }
         for reg in registrations
