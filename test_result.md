@@ -171,9 +171,7 @@ metadata:
   run_ui: false
 
 test_plan:
-  current_focus:
-    - "Adicionar campo 'group' ao endpoint público de registrations"
-    - "Ajustar formato da data no endpoint público"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
