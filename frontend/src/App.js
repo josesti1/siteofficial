@@ -1035,6 +1035,7 @@ const PublicRegistrations = () => {
                         <tr className="border-b border-amber-500/20">
                           <th className="text-left text-amber-400 pb-2">Nome</th>
                           <th className="text-left text-amber-400 pb-2">Cidade</th>
+                          <th className="text-left text-amber-400 pb-2">Grupo</th>
                           <th className="text-left text-amber-400 pb-2">Data</th>
                           <th className="text-left text-amber-400 pb-2">Status</th>
                         </tr>
@@ -1044,6 +1045,7 @@ const PublicRegistrations = () => {
                           <tr key={index} className="border-b border-amber-500/10">
                             <td className="text-amber-100 py-3">{reg.full_name}</td>
                             <td className="text-amber-100 py-3">{reg.city}</td>
+                            <td className="text-amber-100 py-3">{reg.group}</td>
                             <td className="text-amber-100 py-3">{reg.created_at}</td>
                             <td className="py-3">
                               {reg.payment_status === 'paid' ? (
