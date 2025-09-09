@@ -1060,7 +1060,8 @@ const Admin = () => {
       location: event.location,
       price: event.price.toString(),
       prefix: event.prefix,
-      status: event.status
+      status: event.status,
+      flyer_url: event.flyer_url || ''
     });
     setSelectedEvent(event);
     setIsEditingEvent(true);
