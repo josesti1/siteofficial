@@ -181,3 +181,5 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: "Implementadas melhorias na lista pública (coluna Grupo + formato data DD/MM/AAAA) e completado lightbox com animações e tecla Enter. Frontend testado com sucesso via screenshots. Backend precisa ser testado para confirmar mudanças no endpoint público."
+  - agent: "testing"
+    message: "BACKEND TESTADO COM SUCESSO: Endpoint GET /api/registrations/public/{event_id} funcionando perfeitamente. Ambas as mudanças implementadas corretamente: 1) Campo 'group' presente na resposta, 2) Data formatada como DD/MM/AAAA sem horário. Todos os testes passaram (12/12). Estrutura da resposta conforme esperado: full_name, city, group, created_at (DD/MM/AAAA), payment_status."
