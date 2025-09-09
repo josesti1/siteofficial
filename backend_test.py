@@ -162,7 +162,45 @@ class MotoTrilhaAPITester:
             print("❌ No event ID available for public registrations test")
             return False
             
-        return self.run_test("Public Registrations", "GET", f"registrations/public/{self.created_event_id}", 200)
+        success, response = self.run_test("Public Registrations", "GET", f"registrations/public/{self.created_event_id}", 200)
+        
+        if success and isinstance(response, list) and len(response) > 0:
+            # Test specific changes requested
+            registration = response[0]
+            
+            # Check if 'group' field is present
+            if 'group' in registration:
+                print("✅ Group field is present in response")
+            else:
+                print("❌ Group field is missing from response")
+                return False
+            
+            # Check date format (should be DD/MM/YYYY without time)
+            if 'created_at' in registration:
+                date_str = registration['created_at']
+                print(f"   Date format: {date_str}")
+                
+                # Verify it matches DD/MM/YYYY format (10 characters, no time)
+                import re
+                if re.match(r'^\d{2}/\d{2}/\d{4}$', date_str):
+                    print("✅ Date format is correct (DD/MM/YYYY without time)")
+                else:
+                    print(f"❌ Date format is incorrect. Expected DD/MM/YYYY, got: {date_str}")
+                    return False
+            else:
+                print("❌ created_at field is missing from response")
+                return False
+            
+            # Verify expected structure
+            expected_fields = ['full_name', 'city', 'group', 'created_at', 'payment_status']
+            for field in expected_fields:
+                if field not in registration:
+                    print(f"❌ Missing expected field: {field}")
+                    return False
+            
+            print("✅ All expected fields present and formats correct")
+            
+        return success
 
     def test_admin_get_registrations(self):
         """Test admin get registrations"""
