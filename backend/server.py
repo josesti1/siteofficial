@@ -195,7 +195,7 @@ async def generate_registration_number(event_id: str, base_price: float) -> str:
     
     return f"{base_value}.{next_number:03d}"
 
-# Initialize admin user
+# Initialize admin user and payment config
 async def init_admin():
     existing_admin = await db.admins.find_one({"email": "jose85.sti57@gmail.com"})
     if not existing_admin:
@@ -206,6 +206,23 @@ async def init_admin():
             "created_at": datetime.now(timezone.utc)
         }
         await db.admins.insert_one(admin_data)
+
+async def init_payment_config():
+    existing_config = await db.payment_config.find_one()
+    if not existing_config:
+        config_data = {
+            "id": str(uuid.uuid4()),
+            "titular": "Jose Luis Floss Dresch",
+            "ci": "5206830",
+            "entidad": "Ueno Bank",
+            "numero_conta": "619675630",
+            "moneda": "GS",
+            "alias": "+595983837045",
+            "pix": "67 992146071",
+            "whatsapp": "+595983837045",
+            "created_at": datetime.now(timezone.utc)
+        }
+        await db.payment_config.insert_one(config_data)
 
 # API Routes
 
