@@ -127,7 +127,12 @@ const Footer = () => {
           <div>
             <h4 className="text-amber-400 font-semibold mb-4">Redes Sociais</h4>
             <div className="flex space-x-4">
-              <a href="#" className="text-amber-100 hover:text-amber-400 transition-colors">
+              <a 
+                href="https://www.instagram.com/moto_trilha_barro_preto/?igsh=MWoyc2QxNXkzaTJ3YQ%3D%3D" 
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-amber-100 hover:text-amber-400 transition-colors"
+              >
                 <Instagram size={20} />
               </a>
             </div>
