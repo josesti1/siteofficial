@@ -132,33 +132,35 @@ async def get_current_admin(credentials: HTTPAuthorizationCredentials = Depends(
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid authentication")
 
-async def generate_registration_number(event_id: str, prefix: str) -> str:
+async def generate_registration_number(event_id: str, base_price: float) -> str:
     # Find the highest registration number for this event
     registrations = await db.registrations.find({"event_id": event_id}).to_list(length=None)
     
-    if not registrations:
-        return f"{prefix}.001"
+    # Convert base price to integer (remove decimals)
+    base_value = int(base_price)
     
-    # Extract numbers and find the highest
+    if not registrations:
+        # First registration: base_price + 1
+        return f"{base_value}.001"
+    
+    # Extract numbers and find the highest sequential number
     numbers = []
     for reg in registrations:
         try:
-            number_part = reg["registration_number"].split(".")[1]
-            numbers.append(int(number_part))
+            # Split the registration number (e.g., "250000.002" -> ["250000", "002"])
+            parts = reg["registration_number"].split(".")
+            if len(parts) == 2 and parts[0] == str(base_value):
+                numbers.append(int(parts[1]))
         except:
             continue
     
     if not numbers:
-        return f"{prefix}.001"
+        return f"{base_value}.001"
     
+    # Next sequential number
     next_number = max(numbers) + 1
     
-    # Handle rollover (999 -> next prefix)
-    if next_number > 999:
-        next_prefix = str(int(prefix) + 1)
-        return f"{next_prefix}.001"
-    
-    return f"{prefix}.{next_number:03d}"
+    return f"{base_value}.{next_number:03d}"
 
 # Initialize admin user
 async def init_admin():
