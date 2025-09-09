@@ -115,11 +115,14 @@ backend:
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
         comment: "Modificado endpoint /api/registrations/public/{event_id} para incluir campo 'group' e ajustar formato da data para DD/MM/AAAA (sem horário)"
+      - working: true
+        agent: "testing"
+        comment: "TESTADO: Endpoint GET /api/registrations/public/{event_id} funcionando corretamente. Campo 'group' presente na resposta. Estrutura confirmada: full_name, city, group, created_at, payment_status. Teste realizado com evento existente e novo evento criado."
 
   - task: "Ajustar formato da data no endpoint público"
     implemented: true
@@ -127,11 +130,14 @@ backend:
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
         comment: "Alterado formato da data de '%d/%m/%Y %H:%M' para '%d/%m/%Y' no endpoint público"
+      - working: true
+        agent: "testing"
+        comment: "TESTADO: Formato da data confirmado como DD/MM/AAAA (sem horário). Exemplo testado: '09/09/2025'. Regex validado: ^\d{2}/\d{2}/\d{4}$. Mudança implementada corretamente no endpoint público."
 
 frontend:
   - task: "Adicionar coluna 'Grupo' na tabela da lista pública"
