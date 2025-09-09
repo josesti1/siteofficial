@@ -202,22 +202,32 @@ const Home = () => {
       <section className="py-16 bg-slate-900">
         <div className="container mx-auto px-4">
           <h2 className="text-4xl font-bold text-amber-400 text-center mb-12">Galeria</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {galleryImages.map((image, index) => (
-              <div 
-                key={index}
-                className="group relative aspect-square overflow-hidden rounded-xl cursor-pointer transform hover:scale-105 transition-all duration-300"
-                onClick={() => setSelectedImage(image)}
-              >
-                <img 
-                  src={image} 
-                  alt={`Aventura ${index + 1}`}
-                  className="w-full h-full object-cover group-hover:brightness-110 transition-all duration-300"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              </div>
-            ))}
+          
+          <div className="max-w-4xl mx-auto">
+            <Carousel className="w-full" opts={{ align: "start", loop: true }}>
+              <CarouselContent>
+                {galleryImages.map((image, index) => (
+                  <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
+                    <div className="p-1">
+                      <div 
+                        className="group relative aspect-square overflow-hidden rounded-xl cursor-pointer transform hover:scale-105 transition-all duration-300"
+                        onClick={() => setSelectedImage(image)}
+                      >
+                        <img 
+                          src={image} 
+                          alt={`Aventura ${index + 1}`}
+                          className="w-full h-full object-cover group-hover:brightness-110 transition-all duration-300"
+                          loading="lazy"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                      </div>
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="left-4 bg-slate-800 border-amber-500/20 text-amber-400 hover:bg-amber-500 hover:text-slate-900" />
+              <CarouselNext className="right-4 bg-slate-800 border-amber-500/20 text-amber-400 hover:bg-amber-500 hover:text-slate-900" />
+            </Carousel>
           </div>
         </div>
       </section>
