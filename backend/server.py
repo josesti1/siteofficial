@@ -326,9 +326,7 @@ async def admin_get_registrations(event_id: str, current_admin=Depends(get_curre
     return [Registration(**reg) for reg in registrations]
 
 @api_router.put("/admin/registrations/{registration_id}/payment")
-async def admin_update_payment_status(registration_id: str, status: str, current_admin=security):
-    await get_current_admin(current_admin)
-    
+async def admin_update_payment_status(registration_id: str, status: str, current_admin=Depends(get_current_admin)):
     await db.registrations.update_one(
         {"id": registration_id},
         {"$set": {"payment_status": status}}
