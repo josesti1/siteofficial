@@ -178,8 +178,7 @@ const Home = () => {
               <span className="block text-amber-200">Barro Preto</span>
             </h1>
             <p className="text-xl md:text-2xl text-amber-100 mb-8 leading-relaxed">
-              Aventura, adrenalina e companheirismo nas melhores trilhas de Santa Teresa - PY. 
-              Junte-se ao nosso clube e viva experiências inesquecíveis!
+              Tradição, amizade e emoção sobre duas rodas! O Moto Trilha Barro Preto convida você a explorar as melhores trilhas de Santa Teresa – PY e viver experiências únicas.
             </p>
             {events.length > 0 && (
               <Link to="/events">
