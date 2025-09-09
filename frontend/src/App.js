@@ -536,7 +536,7 @@ const Registration = () => {
           <CardHeader>
             <CardTitle className="text-amber-400 text-2xl">{event.title}</CardTitle>
             <CardDescription className="text-amber-100">
-              {event.description} • {new Date(event.date).toLocaleDateString('pt-BR')} • ₲ {nextValue ? nextValue.toLocaleString('es-PY') : event.price.toLocaleString('es-PY')}
+              {event.description} • {new Date(event.date).toLocaleDateString('pt-BR')} • ₲ {nextValue || `${Math.floor(event.price/1000)}.001`}
             </CardDescription>
           </CardHeader>
           <CardContent>
