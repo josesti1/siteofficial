@@ -300,9 +300,7 @@ async def admin_get_events(current_admin=Depends(get_current_admin)):
     return [Event(**event) for event in events]
 
 @api_router.post("/admin/events", response_model=Event)
-async def admin_create_event(event: EventCreate, current_admin=security):
-    await get_current_admin(current_admin)
-    
+async def admin_create_event(event: EventCreate, current_admin=Depends(get_current_admin)):
     event_data = event.dict()
     event_data["id"] = str(uuid.uuid4())
     event_data["created_at"] = datetime.now(timezone.utc)
