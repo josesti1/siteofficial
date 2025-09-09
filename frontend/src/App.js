@@ -241,16 +241,9 @@ const Home = () => {
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="text-4xl font-bold text-amber-400 mb-8">Sobre o Clube</h2>
             <p className="text-lg text-amber-100 leading-relaxed mb-8">
-              O Moto Trilha Barro Preto é mais que um clube - é uma família de apaixonados pelas duas rodas 
-              e pelas aventuras off-road. Localizado em Santa Teresa - PY, organizamos eventos emocionantes 
-              que reúnem pilotos de todos os níveis em trilhas desafiadoras e paisagens deslumbrantes.
+              Fundado em Santa Teresa – PY, o Moto Trilha Barro Preto nasceu para unir amantes do off-road em um ambiente de companheirismo, adrenalina e respeito. Organizamos eventos e trilhas que acolhem desde iniciantes até pilotos experientes, sempre valorizando a amizade e a paixão pelas motos.
             </p>
-            <div className="grid md:grid-cols-3 gap-8 mt-12">
-              <div className="text-center">
-                <Users className="mx-auto mb-4 text-amber-400" size={48} />
-                <h3 className="text-xl font-bold text-amber-400 mb-2">Comunidade</h3>
-                <p className="text-amber-100">Mais de 200 membros ativos</p>
-              </div>
+            <div className="grid md:grid-cols-2 gap-8 mt-12">
               <div className="text-center">
                 <MapPin className="mx-auto mb-4 text-amber-400" size={48} />
                 <h3 className="text-xl font-bold text-amber-400 mb-2">Localização</h3>
@@ -259,7 +252,7 @@ const Home = () => {
               <div className="text-center">
                 <Calendar className="mx-auto mb-4 text-amber-400" size={48} />
                 <h3 className="text-xl font-bold text-amber-400 mb-2">Eventos</h3>
-                <p className="text-amber-100">Aventuras mensais</p>
+                <p className="text-amber-100">Consulte</p>
               </div>
             </div>
           </div>
