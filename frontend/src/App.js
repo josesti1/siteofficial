@@ -37,12 +37,10 @@ const galleryImages = [
   "https://customer-assets.emergentagent.com/job_936f9a86-dc54-40d8-960d-4076b7195476/artifacts/vmef84cj_WhatsApp%20Image%202025-09-08%20at%2022.11.20.jpeg"
 ];
 
-// Video links (YouTube embeds)
+// Video links (Real Moto Trilha Barro Preto videos)
 const videoLinks = [
-  "https://www.youtube.com/embed/dQw4w9WgXcQ",
-  "https://www.youtube.com/embed/3JZ_D3ELwOQ",
-  "https://www.youtube.com/embed/kJQP7kiw5Fk",
-  "https://www.youtube.com/embed/dQw4w9WgXcQ"
+  "https://customer-assets.emergentagent.com/job_936f9a86-dc54-40d8-960d-4076b7195476/artifacts/s14lglif_Lleg%C3%B3%20el%20gran%20d%C3%ADa%20.mp4",
+  "https://customer-assets.emergentagent.com/job_936f9a86-dc54-40d8-960d-4076b7195476/artifacts/iv4hds3g_Sobre%20o%20nosso%20trilh%C3%A3o.mp4"
 ];
 
 // Header Component
