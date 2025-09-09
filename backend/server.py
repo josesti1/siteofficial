@@ -223,6 +223,15 @@ async def get_event(event_id: str):
         raise HTTPException(status_code=404, detail="Event not found")
     return Event(**event)
 
+@api_router.get("/events/{event_id}/next-value")
+async def get_next_registration_value_for_event(event_id: str):
+    event = await db.events.find_one({"id": event_id})
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    next_value = await get_next_registration_value(event_id, event["price"])
+    return {"next_value": next_value}
+
 @api_router.post("/registrations", response_model=Registration)
 async def create_registration(registration: RegistrationCreate):
     # Check if event exists
