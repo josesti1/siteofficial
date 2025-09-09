@@ -469,14 +469,49 @@ const Registration = () => {
 
               <div className="bg-slate-900 p-6 rounded-lg">
                 <h3 className="text-amber-400 font-bold text-lg mb-4">Instruções de Pagamento</h3>
+                
+                {/* Alerta especial com valor do número de inscrição */}
+                <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 mb-6">
+                  <div className="flex items-start space-x-3">
+                    <div className="text-amber-400 text-xl">⚠️</div>
+                    <div>
+                      <h4 className="text-amber-400 font-bold text-lg mb-2">Atenção!</h4>
+                      <p className="text-amber-100 mb-3">
+                        Para confirmar sua inscrição, realize o depósito/transferência no valor exato da sua inscrição:
+                      </p>
+                      <div className="bg-amber-400/20 border border-amber-400/40 rounded p-3 mb-3">
+                        <div className="flex items-center space-x-2">
+                          <span className="text-amber-400 text-lg">👉</span>
+                          <span className="text-amber-100 font-bold text-lg">
+                            Valor a ser pago: Gs. {registrationResult.registration_number}
+                          </span>
+                        </div>
+                        <p className="text-amber-200 text-sm mt-1 ml-7">
+                          (Número da sua inscrição: {registrationResult.registration_number})
+                        </p>
+                      </div>
+                      <p className="text-amber-100 text-sm">
+                        Este valor único serve como identificador do seu pagamento. Caso não seja pago exatamente, 
+                        poderá haver atraso na confirmação da sua inscrição.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Dados bancários */}
                 <div className="space-y-3 text-amber-100">
-                  <div><strong>Valor:</strong> ₲ {event.price.toLocaleString('es-PY')}</div>
                   <div><strong>Banco:</strong> {paymentConfig.bank_name}</div>
                   <div><strong>Conta:</strong> {paymentConfig.account_number}</div>
                   <div><strong>Titular:</strong> {paymentConfig.account_holder}</div>
                   <div><strong>Chave PIX:</strong> {paymentConfig.pix_key}</div>
                   <Separator className="bg-amber-500/20 my-4" />
                   <p>{paymentConfig.instructions}</p>
+                  <div className="bg-slate-800 border border-amber-500/20 rounded p-3 mt-4">
+                    <p className="text-amber-200 text-sm">
+                      <strong>Lembrete:</strong> Após o pagamento, guarde o comprovante e, se solicitado, 
+                      envie para a organização.
+                    </p>
+                  </div>
                 </div>
               </div>
 
