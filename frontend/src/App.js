@@ -222,12 +222,12 @@ const Home = () => {
           <div className="grid md:grid-cols-2 gap-8">
             {videoLinks.map((video, index) => (
               <div key={index} className="aspect-video rounded-xl overflow-hidden shadow-2xl">
-                <iframe
+                <video
                   src={video}
                   title={`Vídeo ${index + 1}`}
-                  className="w-full h-full"
-                  frameBorder="0"
-                  allowFullScreen
+                  className="w-full h-full object-cover"
+                  controls
+                  preload="metadata"
                 />
               </div>
             ))}
