@@ -374,6 +374,7 @@ const Registration = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [event, setEvent] = useState(null);
+  const [nextValue, setNextValue] = useState(null);
   const [formData, setFormData] = useState({
     full_name: '',
     document: '',
@@ -402,6 +403,15 @@ const Registration = () => {
       }
     };
 
+    const fetchNextValue = async () => {
+      try {
+        const response = await axios.get(`${API}/events/${eventId}/next-value`);
+        setNextValue(response.data.next_value);
+      } catch (error) {
+        console.error('Error fetching next value:', error);
+      }
+    };
+
     const fetchPaymentConfig = async () => {
       try {
         const response = await axios.get(`${API}/payment-config`);
@@ -412,6 +422,7 @@ const Registration = () => {
     };
 
     fetchEvent();
+    fetchNextValue();
     fetchPaymentConfig();
   }, [eventId, navigate, toast]);
 
