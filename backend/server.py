@@ -309,9 +309,7 @@ async def admin_create_event(event: EventCreate, current_admin=Depends(get_curre
     return Event(**event_data)
 
 @api_router.put("/admin/events/{event_id}", response_model=Event)
-async def admin_update_event(event_id: str, event: EventCreate, current_admin=security):
-    await get_current_admin(current_admin)
-    
+async def admin_update_event(event_id: str, event: EventCreate, current_admin=Depends(get_current_admin)):
     existing_event = await db.events.find_one({"id": event_id})
     if not existing_event:
         raise HTTPException(status_code=404, detail="Event not found")
