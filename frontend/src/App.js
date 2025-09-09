@@ -333,18 +333,57 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Image Modal */}
+      {/* Lightbox Modal */}
       {selectedImage && (
         <div 
-          className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4"
-          onClick={() => setSelectedImage(null)}
+          className="fixed inset-0 bg-black bg-opacity-95 flex items-center justify-center z-50 p-4"
+          onClick={closeLightbox}
         >
-          <div className="max-w-4xl max-h-full">
+          <div className="relative max-w-4xl max-h-full w-full h-full flex items-center justify-center">
+            {/* Close button */}
+            <button
+              onClick={closeLightbox}
+              className="absolute top-4 right-4 z-60 bg-slate-800/80 hover:bg-slate-700 text-amber-400 rounded-full p-2 transition-colors"
+              aria-label="Fechar galeria"
+            >
+              <X size={24} />
+            </button>
+
+            {/* Previous button */}
+            <button
+              onClick={(e) => { e.stopPropagation(); prevImage(); }}
+              className="absolute left-4 top-1/2 transform -translate-y-1/2 z-60 bg-slate-800/80 hover:bg-slate-700 text-amber-400 rounded-full p-3 transition-colors"
+              aria-label="Imagem anterior"
+            >
+              <ChevronLeft size={32} />
+            </button>
+
+            {/* Next button */}
+            <button
+              onClick={(e) => { e.stopPropagation(); nextImage(); }}
+              className="absolute right-4 top-1/2 transform -translate-y-1/2 z-60 bg-slate-800/80 hover:bg-slate-700 text-amber-400 rounded-full p-3 transition-colors"
+              aria-label="Próxima imagem"
+            >
+              <ChevronRight size={32} />
+            </button>
+
+            {/* Image */}
             <img 
               src={selectedImage} 
-              alt="Imagem ampliada"
+              alt={`Imagem ${selectedImageIndex + 1} de ${galleryImages.length}`}
               className="max-w-full max-h-full object-contain rounded-lg"
+              onClick={(e) => e.stopPropagation()}
             />
+
+            {/* Image counter */}
+            <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-60 bg-slate-800/80 text-amber-400 px-4 py-2 rounded-full">
+              {selectedImageIndex + 1} / {galleryImages.length}
+            </div>
+
+            {/* Navigation hint */}
+            <div className="absolute bottom-4 right-4 z-60 bg-slate-800/80 text-amber-200 text-sm px-3 py-1 rounded">
+              Use as setas ou ESC para navegar
+            </div>
           </div>
         </div>
       )}
