@@ -100,11 +100,14 @@ class RegistrationUpdate(BaseModel):
 
 class PaymentConfig(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    bank_name: str
-    account_number: str
-    account_holder: str
-    pix_key: str
-    instructions: str
+    titular: str
+    ci: str
+    entidad: str
+    numero_conta: str
+    moneda: str
+    alias: str
+    pix: str
+    whatsapp: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 # Helper functions
