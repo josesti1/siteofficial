@@ -321,8 +321,7 @@ async def admin_update_event(event_id: str, event: EventCreate, current_admin=De
     return Event(**updated_event)
 
 @api_router.get("/admin/registrations/{event_id}")
-async def admin_get_registrations(event_id: str, current_admin=security):
-    await get_current_admin(current_admin)
+async def admin_get_registrations(event_id: str, current_admin=Depends(get_current_admin)):
     registrations = await db.registrations.find({"event_id": event_id}).to_list(length=None)
     return [Registration(**reg) for reg in registrations]
 
