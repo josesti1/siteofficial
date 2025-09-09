@@ -708,7 +708,7 @@ const Lookup = () => {
                   <div><strong className="text-amber-400">Modelo da Moto:</strong> <span className="text-amber-100">{registration.motorcycle_model}</span></div>
                   <div><strong className="text-amber-400">Cidade:</strong> <span className="text-amber-100">{registration.city}</span></div>
                   <div><strong className="text-amber-400">Grupo:</strong> <span className="text-amber-100">{registration.group}</span></div>
-                  <div><strong className="text-amber-400">Valor:</strong> <span className="text-amber-100">R$ {event.price.toFixed(2)}</span></div>
+                  <div><strong className="text-amber-400">Valor:</strong> <span className="text-amber-100">₲ {event.price.toLocaleString('es-PY')}</span></div>
                   <div className="flex items-center space-x-2">
                     <strong className="text-amber-400">Status:</strong>
                     {registration.payment_status === 'paid' ? (
