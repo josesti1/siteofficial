@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, File, UploadFile, Form
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +7,14 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional
 import uuid
-from datetime import datetime
-
+from datetime import datetime, timezone
+import bcrypt
+import jwt
+from passlib.context import CryptContext
+from bson import ObjectId
+import shutil
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -25,32 +30,334 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Security
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+security = HTTPBearer()
+SECRET_KEY = "moto_trilha_secret_key_2024"
+ALGORITHM = "HS256"
 
-# Define Models
-class StatusCheck(BaseModel):
+# Models
+class Admin(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    email: str
+    password_hash: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class AdminLogin(BaseModel):
+    email: str
+    password: str
 
-# Add your routes to the router instead of directly to app
+class Event(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    description: str
+    date: str
+    location: str
+    price: float
+    prefix: str = "250"
+    status: str = "published"  # published, draft
+    flyer_url: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class EventCreate(BaseModel):
+    title: str
+    description: str
+    date: str
+    location: str
+    price: float
+    prefix: str = "250"
+    status: str = "published"
+
+class Registration(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    event_id: str
+    registration_number: str
+    full_name: str
+    document: str
+    shirt_size: str
+    motorcycle_model: str
+    city: str
+    group: str
+    payment_status: str = "not_paid"  # not_paid, paid
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class RegistrationCreate(BaseModel):
+    event_id: str
+    full_name: str
+    document: str
+    shirt_size: str
+    motorcycle_model: str
+    city: str
+    group: str
+
+class RegistrationUpdate(BaseModel):
+    full_name: Optional[str] = None
+    shirt_size: Optional[str] = None
+    motorcycle_model: Optional[str] = None
+    city: Optional[str] = None
+    group: Optional[str] = None
+
+class PaymentConfig(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    bank_name: str
+    account_number: str
+    account_holder: str
+    pix_key: str
+    instructions: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# Helper functions
+def verify_password(plain_password, hashed_password):
+    return pwd_context.verify(plain_password, hashed_password)
+
+def get_password_hash(password):
+    return pwd_context.hash(password)
+
+def create_access_token(data: dict):
+    to_encode = data.copy()
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
+
+async def get_current_admin(credentials: HTTPAuthorizationCredentials = security):
+    try:
+        payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
+        email: str = payload.get("sub")
+        if email is None:
+            raise HTTPException(status_code=401, detail="Invalid authentication")
+        admin = await db.admins.find_one({"email": email})
+        if admin is None:
+            raise HTTPException(status_code=401, detail="Admin not found")
+        return admin
+    except jwt.PyJWTError:
+        raise HTTPException(status_code=401, detail="Invalid authentication")
+
+async def generate_registration_number(event_id: str, prefix: str) -> str:
+    # Find the highest registration number for this event
+    registrations = await db.registrations.find({"event_id": event_id}).to_list(length=None)
+    
+    if not registrations:
+        return f"{prefix}.001"
+    
+    # Extract numbers and find the highest
+    numbers = []
+    for reg in registrations:
+        try:
+            number_part = reg["registration_number"].split(".")[1]
+            numbers.append(int(number_part))
+        except:
+            continue
+    
+    if not numbers:
+        return f"{prefix}.001"
+    
+    next_number = max(numbers) + 1
+    
+    # Handle rollover (999 -> next prefix)
+    if next_number > 999:
+        next_prefix = str(int(prefix) + 1)
+        return f"{next_prefix}.001"
+    
+    return f"{prefix}.{next_number:03d}"
+
+# Initialize admin user
+async def init_admin():
+    existing_admin = await db.admins.find_one({"email": "jose85.sti57@gmail.com"})
+    if not existing_admin:
+        admin_data = {
+            "id": str(uuid.uuid4()),
+            "email": "jose85.sti57@gmail.com",
+            "password_hash": get_password_hash("Trator2020"),
+            "created_at": datetime.now(timezone.utc)
+        }
+        await db.admins.insert_one(admin_data)
+
+# API Routes
+
+# Public Routes
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Moto Trilha Barro Preto API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
+@api_router.get("/events", response_model=List[Event])
+async def get_events():
+    events = await db.events.find({"status": "published"}).to_list(length=None)
+    return [Event(**event) for event in events]
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
+@api_router.get("/events/{event_id}", response_model=Event)
+async def get_event(event_id: str):
+    event = await db.events.find_one({"id": event_id})
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    return Event(**event)
+
+@api_router.post("/registrations", response_model=Registration)
+async def create_registration(registration: RegistrationCreate):
+    # Check if event exists
+    event = await db.events.find_one({"id": registration.event_id})
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    # Check if document already registered for this event
+    existing = await db.registrations.find_one({
+        "event_id": registration.event_id,
+        "document": registration.document
+    })
+    if existing:
+        raise HTTPException(status_code=400, detail="Document already registered for this event")
+    
+    # Generate registration number
+    reg_number = await generate_registration_number(registration.event_id, event.get("prefix", "250"))
+    
+    # Create registration
+    reg_data = registration.dict()
+    reg_data["id"] = str(uuid.uuid4())
+    reg_data["registration_number"] = reg_number
+    reg_data["payment_status"] = "not_paid"
+    reg_data["created_at"] = datetime.now(timezone.utc)
+    
+    await db.registrations.insert_one(reg_data)
+    return Registration(**reg_data)
+
+@api_router.get("/registrations/lookup/{document}")
+async def lookup_registration(document: str, event_id: str):
+    registration = await db.registrations.find_one({
+        "document": document,
+        "event_id": event_id
+    })
+    if not registration:
+        raise HTTPException(status_code=404, detail="Registration not found")
+    
+    # Get event info
+    event = await db.events.find_one({"id": event_id})
+    
+    return {
+        "registration": Registration(**registration),
+        "event": Event(**event) if event else None
+    }
+
+@api_router.put("/registrations/{document}/{event_id}")
+async def update_registration(document: str, event_id: str, update_data: RegistrationUpdate):
+    registration = await db.registrations.find_one({
+        "document": document,
+        "event_id": event_id
+    })
+    if not registration:
+        raise HTTPException(status_code=404, detail="Registration not found")
+    
+    update_dict = {k: v for k, v in update_data.dict().items() if v is not None}
+    if update_dict:
+        await db.registrations.update_one(
+            {"document": document, "event_id": event_id},
+            {"$set": update_dict}
+        )
+    
+    updated_registration = await db.registrations.find_one({
+        "document": document,
+        "event_id": event_id
+    })
+    return Registration(**updated_registration)
+
+@api_router.get("/registrations/public/{event_id}")
+async def get_public_registrations(event_id: str):
+    registrations = await db.registrations.find({"event_id": event_id}).to_list(length=None)
+    return [
+        {
+            "full_name": reg["full_name"],
+            "city": reg["city"],
+            "created_at": reg["created_at"].strftime("%d/%m/%Y %H:%M"),
+            "payment_status": reg["payment_status"]
+        }
+        for reg in registrations
+    ]
+
+@api_router.get("/payment-config")
+async def get_payment_config():
+    config = await db.payment_config.find_one()
+    if not config:
+        # Return default config
+        return {
+            "bank_name": "Banco do Brasil",
+            "account_number": "12345-6",
+            "account_holder": "Moto Trilha Barro Preto",
+            "pix_key": "jose85.sti57@gmail.com",
+            "instructions": "Envie o comprovante via WhatsApp após o pagamento."
+        }
+    return PaymentConfig(**config)
+
+# Admin Routes
+@api_router.post("/admin/login")
+async def admin_login(login_data: AdminLogin):
+    admin = await db.admins.find_one({"email": login_data.email})
+    if not admin or not verify_password(login_data.password, admin["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    access_token = create_access_token(data={"sub": admin["email"]})
+    return {"access_token": access_token, "token_type": "bearer"}
+
+@api_router.get("/admin/events", response_model=List[Event])
+async def admin_get_events(current_admin=security):
+    await get_current_admin(current_admin)
+    events = await db.events.find().to_list(length=None)
+    return [Event(**event) for event in events]
+
+@api_router.post("/admin/events", response_model=Event)
+async def admin_create_event(event: EventCreate, current_admin=security):
+    await get_current_admin(current_admin)
+    
+    event_data = event.dict()
+    event_data["id"] = str(uuid.uuid4())
+    event_data["created_at"] = datetime.now(timezone.utc)
+    
+    await db.events.insert_one(event_data)
+    return Event(**event_data)
+
+@api_router.put("/admin/events/{event_id}", response_model=Event)
+async def admin_update_event(event_id: str, event: EventCreate, current_admin=security):
+    await get_current_admin(current_admin)
+    
+    existing_event = await db.events.find_one({"id": event_id})
+    if not existing_event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    update_data = event.dict()
+    await db.events.update_one({"id": event_id}, {"$set": update_data})
+    
+    updated_event = await db.events.find_one({"id": event_id})
+    return Event(**updated_event)
+
+@api_router.get("/admin/registrations/{event_id}")
+async def admin_get_registrations(event_id: str, current_admin=security):
+    await get_current_admin(current_admin)
+    registrations = await db.registrations.find({"event_id": event_id}).to_list(length=None)
+    return [Registration(**reg) for reg in registrations]
+
+@api_router.put("/admin/registrations/{registration_id}/payment")
+async def admin_update_payment_status(registration_id: str, status: str, current_admin=security):
+    await get_current_admin(current_admin)
+    
+    await db.registrations.update_one(
+        {"id": registration_id},
+        {"$set": {"payment_status": status}}
+    )
+    
+    updated_registration = await db.registrations.find_one({"id": registration_id})
+    if not updated_registration:
+        raise HTTPException(status_code=404, detail="Registration not found")
+    
+    return Registration(**updated_registration)
+
+@api_router.put("/admin/payment-config")
+async def admin_update_payment_config(config: PaymentConfig, current_admin=security):
+    await get_current_admin(current_admin)
+    
+    config_data = config.dict()
+    config_data["id"] = str(uuid.uuid4())
+    config_data["created_at"] = datetime.now(timezone.utc)
+    
+    await db.payment_config.delete_many({})  # Remove existing config
+    await db.payment_config.insert_one(config_data)
+    
+    return config
 
 # Include the router in the main app
 app.include_router(api_router)
@@ -69,6 +376,10 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
+@app.on_event("startup")
+async def startup_event():
+    await init_admin()
 
 @app.on_event("shutdown")
 async def shutdown_db_client():

@@ -1,51 +1,1221 @@
-import { useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import "./App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
+import { Button } from "./components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./components/ui/card";
+import { Input } from "./components/ui/input";
+import { Label } from "./components/ui/label";
+import { Textarea } from "./components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./components/ui/select";
+import { Badge } from "./components/ui/badge";
+import { Separator } from "./components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./components/ui/tabs";
+import { Alert, AlertDescription } from "./components/ui/alert";
+import { useToast } from "./hooks/use-toast";
+import { Toaster } from "./components/ui/toaster";
+import { Calendar, MapPin, Users, CheckCircle, XCircle, Clock, Phone, Instagram, Mail, Menu, X } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+// Gallery images - combining real club photos with motocross stock images
+const galleryImages = [
+  // Real club photos
+  "https://customer-assets.emergentagent.com/job_936f9a86-dc54-40d8-960d-4076b7195476/artifacts/ymxts1gt_WhatsApp%20Image%202025-08-28%20at%2021.19.04.jpeg",
+  "https://customer-assets.emergentagent.com/job_936f9a86-dc54-40d8-960d-4076b7195476/artifacts/1u02zvlu_WhatsApp%20Image%202025-08-28%20at%2021.19.03%20%283%29.jpeg",
+  "https://customer-assets.emergentagent.com/job_936f9a86-dc54-40d8-960d-4076b7195476/artifacts/ecfzgs8y_WhatsApp%20Image%202025-08-28%20at%2021.19.03%20%282%29.jpeg",
+  // Stock motocross images
+  "https://images.unsplash.com/photo-1542550546-88afdd84b64f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwxfHxtb3RvY3Jvc3N8ZW58MHx8fHwxNzU3Mzc4ODAzfDA&ixlib=rb-4.1.0&q=85",
+  "https://images.unsplash.com/photo-1585210256590-fc52fd1e8348?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwyfHxtb3RvY3Jvc3N8ZW58MHx8fHwxNzU3Mzc4ODAzfDA&ixlib=rb-4.1.0&q=85",
+  "https://images.unsplash.com/photo-1435244837924-21c508f9db25?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwzfHxtb3RvY3Jvc3N8ZW58MHx8fHwxNzU3Mzc4ODAzfDA&ixlib=rb-4.1.0&q=85",
+  "https://images.unsplash.com/photo-1562732401-e7768620c4c9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHw0fHxtb3RvY3Jvc3N8ZW58MHx8fHwxNzU3Mzc4ODAzfDA&ixlib=rb-4.1.0&q=85",
+  "https://images.unsplash.com/photo-1517258307935-9764dad5d7de?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwyfHxkaXJ0JTIwYmlrZXxlbnwwfHx8fDE3NTczNzg4MDh8MA&ixlib=rb-4.1.0&q=85",
+  "https://images.unsplash.com/photo-1525013066836-c6090f0ad9d8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwzfHxkaXJ0JTIwYmlrZXxlbnwwfHx8fDE3NTczNzg4MDh8MA&ixlib=rb-4.1.0&q=85",
+  "https://images.pexels.com/photos/1161996/pexels-photo-1161996.jpeg",
+  "https://images.pexels.com/photos/217872/pexels-photo-217872.jpeg"
+];
+
+// Video links (YouTube embeds)
+const videoLinks = [
+  "https://www.youtube.com/embed/dQw4w9WgXcQ",
+  "https://www.youtube.com/embed/3JZ_D3ELwOQ",
+  "https://www.youtube.com/embed/kJQP7kiw5Fk",
+  "https://www.youtube.com/embed/dQw4w9WgXcQ"
+];
+
+// Header Component
+const Header = ({ isMenuOpen, setIsMenuOpen }) => {
+  return (
+    <header className="bg-slate-900 border-b border-amber-500/20 sticky top-0 z-50 backdrop-blur-sm bg-slate-900/95">
+      <div className="container mx-auto px-4">
+        <div className="flex items-center justify-between h-20">
+          <Link to="/" className="flex items-center space-x-3">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_936f9a86-dc54-40d8-960d-4076b7195476/artifacts/mn1a9xzq_logo.jpeg" 
+              alt="Moto Trilha Barro Preto" 
+              className="h-12 w-auto rounded-lg"
+            />
+            <div className="hidden sm:block">
+              <h1 className="text-xl font-bold text-amber-400">Moto Trilha</h1>
+              <p className="text-sm text-amber-200">Barro Preto</p>
+            </div>
+          </Link>
+          
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex space-x-8">
+            <Link to="/" className="text-amber-100 hover:text-amber-400 transition-colors font-medium">Início</Link>
+            <Link to="/events" className="text-amber-100 hover:text-amber-400 transition-colors font-medium">Eventos</Link>
+            <Link to="/lookup" className="text-amber-100 hover:text-amber-400 transition-colors font-medium">Consultar</Link>
+            <Link to="/registrations" className="text-amber-100 hover:text-amber-400 transition-colors font-medium">Inscritos</Link>
+            <Link to="/admin" className="text-amber-100 hover:text-amber-400 transition-colors font-medium">Admin</Link>
+          </nav>
+          
+          {/* Mobile menu button */}
+          <button 
+            className="md:hidden text-amber-400"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+          >
+            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+        
+        {/* Mobile Navigation */}
+        {isMenuOpen && (
+          <nav className="md:hidden py-4 border-t border-amber-500/20">
+            <div className="flex flex-col space-y-4">
+              <Link to="/" className="text-amber-100 hover:text-amber-400 transition-colors font-medium" onClick={() => setIsMenuOpen(false)}>Início</Link>
+              <Link to="/events" className="text-amber-100 hover:text-amber-400 transition-colors font-medium" onClick={() => setIsMenuOpen(false)}>Eventos</Link>
+              <Link to="/lookup" className="text-amber-100 hover:text-amber-400 transition-colors font-medium" onClick={() => setIsMenuOpen(false)}>Consultar</Link>
+              <Link to="/registrations" className="text-amber-100 hover:text-amber-400 transition-colors font-medium" onClick={() => setIsMenuOpen(false)}>Inscritos</Link>
+              <Link to="/admin" className="text-amber-100 hover:text-amber-400 transition-colors font-medium" onClick={() => setIsMenuOpen(false)}>Admin</Link>
+            </div>
+          </nav>
+        )}
+      </div>
+    </header>
+  );
+};
+
+// Footer Component
+const Footer = () => {
+  return (
+    <footer className="bg-slate-900 border-t border-amber-500/20 py-8">
+      <div className="container mx-auto px-4">
+        <div className="grid md:grid-cols-3 gap-8">
+          <div>
+            <h3 className="text-amber-400 font-bold text-lg mb-4">Moto Trilha Barro Preto</h3>
+            <p className="text-amber-100 text-sm leading-relaxed">
+              Clube dedicado à paixão pelas trilhas e aventuras off-road. 
+              Junte-se a nós em Santa Teresa - PY.
+            </p>
+          </div>
+          
+          <div>
+            <h4 className="text-amber-400 font-semibold mb-4">Contato</h4>
+            <div className="space-y-2">
+              <div className="flex items-center space-x-2 text-amber-100 text-sm">
+                <Phone size={16} />
+                <span>(95) 99999-9999</span>
+              </div>
+              <div className="flex items-center space-x-2 text-amber-100 text-sm">
+                <Mail size={16} />
+                <span>jose85.sti57@gmail.com</span>
+              </div>
+            </div>
+          </div>
+          
+          <div>
+            <h4 className="text-amber-400 font-semibold mb-4">Redes Sociais</h4>
+            <div className="flex space-x-4">
+              <a href="#" className="text-amber-100 hover:text-amber-400 transition-colors">
+                <Instagram size={20} />
+              </a>
+            </div>
+          </div>
+        </div>
+        
+        <Separator className="my-8 bg-amber-500/20" />
+        
+        <div className="text-center text-amber-200 text-sm">
+          <p>&copy; 2024 Moto Trilha Barro Preto. Todos os direitos reservados.</p>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+// Home Component
 const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+  const [events, setEvents] = useState([]);
+  const [selectedImage, setSelectedImage] = useState(null);
 
   useEffect(() => {
-    helloWorldApi();
+    const fetchEvents = async () => {
+      try {
+        const response = await axios.get(`${API}/events`);
+        setEvents(response.data.slice(0, 1)); // Show only next event
+      } catch (error) {
+        console.error('Error fetching events:', error);
+      }
+    };
+    fetchEvents();
   }, []);
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
+    <div className="min-h-screen bg-slate-950">
+      {/* Hero Section */}
+      <section className="relative h-[70vh] bg-gradient-to-br from-slate-900 via-slate-800 to-amber-900/20 flex items-center">
+        <div 
+          className="absolute inset-0 bg-cover bg-center opacity-20"
+          style={{
+            backgroundImage: `url(${galleryImages[3]})`
+          }}
+        />
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="max-w-4xl">
+            <h1 className="text-5xl md:text-7xl font-bold text-amber-400 mb-6 tracking-tight">
+              Moto Trilha
+              <span className="block text-amber-200">Barro Preto</span>
+            </h1>
+            <p className="text-xl md:text-2xl text-amber-100 mb-8 leading-relaxed">
+              Aventura, adrenalina e companheirismo nas melhores trilhas de Santa Teresa - PY. 
+              Junte-se ao nosso clube e viva experiências inesquecíveis!
+            </p>
+            {events.length > 0 && (
+              <Link to="/events">
+                <Button className="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-lg px-8 py-4 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200">
+                  Ver Próximo Evento
+                </Button>
+              </Link>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Gallery Section */}
+      <section className="py-16 bg-slate-900">
+        <div className="container mx-auto px-4">
+          <h2 className="text-4xl font-bold text-amber-400 text-center mb-12">Galeria de Aventuras</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {galleryImages.map((image, index) => (
+              <div 
+                key={index}
+                className="group relative aspect-square overflow-hidden rounded-xl cursor-pointer transform hover:scale-105 transition-all duration-300"
+                onClick={() => setSelectedImage(image)}
+              >
+                <img 
+                  src={image} 
+                  alt={`Aventura ${index + 1}`}
+                  className="w-full h-full object-cover group-hover:brightness-110 transition-all duration-300"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Videos Section */}
+      <section className="py-16 bg-slate-800">
+        <div className="container mx-auto px-4">
+          <h2 className="text-4xl font-bold text-amber-400 text-center mb-12">Vídeos em Ação</h2>
+          <div className="grid md:grid-cols-2 gap-8">
+            {videoLinks.map((video, index) => (
+              <div key={index} className="aspect-video rounded-xl overflow-hidden shadow-2xl">
+                <iframe
+                  src={video}
+                  title={`Vídeo ${index + 1}`}
+                  className="w-full h-full"
+                  frameBorder="0"
+                  allowFullScreen
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* About Section */}
+      <section className="py-16 bg-slate-900">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto text-center">
+            <h2 className="text-4xl font-bold text-amber-400 mb-8">Sobre o Clube</h2>
+            <p className="text-lg text-amber-100 leading-relaxed mb-8">
+              O Moto Trilha Barro Preto é mais que um clube - é uma família de apaixonados pelas duas rodas 
+              e pelas aventuras off-road. Localizado em Santa Teresa - PY, organizamos eventos emocionantes 
+              que reúnem pilotos de todos os níveis em trilhas desafiadoras e paisagens deslumbrantes.
+            </p>
+            <div className="grid md:grid-cols-3 gap-8 mt-12">
+              <div className="text-center">
+                <Users className="mx-auto mb-4 text-amber-400" size={48} />
+                <h3 className="text-xl font-bold text-amber-400 mb-2">Comunidade</h3>
+                <p className="text-amber-100">Mais de 200 membros ativos</p>
+              </div>
+              <div className="text-center">
+                <MapPin className="mx-auto mb-4 text-amber-400" size={48} />
+                <h3 className="text-xl font-bold text-amber-400 mb-2">Localização</h3>
+                <p className="text-amber-100">Santa Teresa - Paraguai</p>
+              </div>
+              <div className="text-center">
+                <Calendar className="mx-auto mb-4 text-amber-400" size={48} />
+                <h3 className="text-xl font-bold text-amber-400 mb-2">Eventos</h3>
+                <p className="text-amber-100">Aventuras mensais</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Image Modal */}
+      {selectedImage && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4"
+          onClick={() => setSelectedImage(null)}
         >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
+          <div className="max-w-4xl max-h-full">
+            <img 
+              src={selectedImage} 
+              alt="Imagem ampliada"
+              className="max-w-full max-h-full object-contain rounded-lg"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
 
+// Events Component
+const Events = () => {
+  const [events, setEvents] = useState([]);
+
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const response = await axios.get(`${API}/events`);
+        setEvents(response.data);
+      } catch (error) {
+        console.error('Error fetching events:', error);
+      }
+    };
+    fetchEvents();
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-slate-950 py-8">
+      <div className="container mx-auto px-4">
+        <h1 className="text-4xl font-bold text-amber-400 text-center mb-12">Eventos</h1>
+        
+        {events.length === 0 ? (
+          <div className="text-center text-amber-100">
+            <p className="text-xl">Nenhum evento disponível no momento.</p>
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {events.map((event) => (
+              <Card key={event.id} className="bg-slate-800 border-amber-500/20 hover:border-amber-500/40 transition-all duration-300 transform hover:scale-105">
+                <CardHeader>
+                  <CardTitle className="text-amber-400">{event.title}</CardTitle>
+                  <CardDescription className="text-amber-100">{event.description}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="flex items-center space-x-2 text-amber-100">
+                      <Calendar size={16} />
+                      <span>{new Date(event.date).toLocaleDateString('pt-BR')}</span>
+                    </div>
+                    <div className="flex items-center space-x-2 text-amber-100">
+                      <MapPin size={16} />
+                      <span>{event.location}</span>
+                    </div>
+                    <div className="text-2xl font-bold text-amber-400">
+                      R$ {event.price.toFixed(2)}
+                    </div>
+                    <Link to={`/register/${event.id}`}>
+                      <Button className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold">
+                        Fazer Inscrição
+                      </Button>
+                    </Link>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Registration Component
+const Registration = () => {
+  const { eventId } = useParams();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [event, setEvent] = useState(null);
+  const [formData, setFormData] = useState({
+    full_name: '',
+    document: '',
+    shirt_size: '',
+    motorcycle_model: '',
+    city: '',
+    group: ''
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [registrationResult, setRegistrationResult] = useState(null);
+  const [paymentConfig, setPaymentConfig] = useState(null);
+
+  useEffect(() => {
+    const fetchEvent = async () => {
+      try {
+        const response = await axios.get(`${API}/events/${eventId}`);
+        setEvent(response.data);
+      } catch (error) {
+        console.error('Error fetching event:', error);
+        toast({
+          title: "Erro",
+          description: "Evento não encontrado.",
+          variant: "destructive",
+        });
+        navigate('/events');
+      }
+    };
+
+    const fetchPaymentConfig = async () => {
+      try {
+        const response = await axios.get(`${API}/payment-config`);
+        setPaymentConfig(response.data);
+      } catch (error) {
+        console.error('Error fetching payment config:', error);
+      }
+    };
+
+    fetchEvent();
+    fetchPaymentConfig();
+  }, [eventId, navigate, toast]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    try {
+      const response = await axios.post(`${API}/registrations`, {
+        ...formData,
+        event_id: eventId
+      });
+      
+      setRegistrationResult(response.data);
+      toast({
+        title: "Inscrição realizada!",
+        description: `Seu número de inscrição é: ${response.data.registration_number}`,
+      });
+    } catch (error) {
+      toast({
+        title: "Erro na inscrição",
+        description: error.response?.data?.detail || "Erro interno do servidor",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (!event) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+        <div className="text-amber-400 text-xl">Carregando...</div>
+      </div>
+    );
+  }
+
+  if (registrationResult && paymentConfig) {
+    return (
+      <div className="min-h-screen bg-slate-950 py-8">
+        <div className="container mx-auto px-4 max-w-2xl">
+          <Card className="bg-slate-800 border-amber-500/20">
+            <CardHeader className="text-center">
+              <CardTitle className="text-amber-400 text-2xl">Inscrição Confirmada!</CardTitle>
+              <div className="text-4xl font-bold text-amber-400 mt-4">
+                #{registrationResult.registration_number}
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <Alert className="border-amber-500/20 bg-amber-500/10">
+                <AlertDescription className="text-amber-100">
+                  Sua inscrição foi registrada com sucesso! Agora complete o pagamento para garantir sua vaga.
+                </AlertDescription>
+              </Alert>
+
+              <div className="bg-slate-900 p-6 rounded-lg">
+                <h3 className="text-amber-400 font-bold text-lg mb-4">Instruções de Pagamento</h3>
+                <div className="space-y-3 text-amber-100">
+                  <div><strong>Valor:</strong> R$ {event.price.toFixed(2)}</div>
+                  <div><strong>Banco:</strong> {paymentConfig.bank_name}</div>
+                  <div><strong>Conta:</strong> {paymentConfig.account_number}</div>
+                  <div><strong>Titular:</strong> {paymentConfig.account_holder}</div>
+                  <div><strong>Chave PIX:</strong> {paymentConfig.pix_key}</div>
+                  <Separator className="bg-amber-500/20 my-4" />
+                  <p>{paymentConfig.instructions}</p>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <Button 
+                  onClick={() => navigate('/events')}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  Voltar aos Eventos
+                </Button>
+                <Button 
+                  onClick={() => navigate('/lookup')}
+                  className="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-900"
+                >
+                  Consultar Inscrição
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-950 py-8">
+      <div className="container mx-auto px-4 max-w-2xl">
+        <Card className="bg-slate-800 border-amber-500/20">
+          <CardHeader>
+            <CardTitle className="text-amber-400 text-2xl">{event.title}</CardTitle>
+            <CardDescription className="text-amber-100">
+              {event.description} • {new Date(event.date).toLocaleDateString('pt-BR')} • R$ {event.price.toFixed(2)}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="full_name" className="text-amber-400">Nome Completo *</Label>
+                <Input
+                  id="full_name"
+                  value={formData.full_name}
+                  onChange={(e) => setFormData({...formData, full_name: e.target.value})}
+                  required
+                  className="bg-slate-900 border-amber-500/20 text-amber-100"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="document" className="text-amber-400">Documento (CPF ou C.I.) *</Label>
+                <Input
+                  id="document"
+                  value={formData.document}
+                  onChange={(e) => setFormData({...formData, document: e.target.value})}
+                  required
+                  className="bg-slate-900 border-amber-500/20 text-amber-100"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="shirt_size" className="text-amber-400">Tamanho da Camisa *</Label>
+                <Select onValueChange={(value) => setFormData({...formData, shirt_size: value})}>
+                  <SelectTrigger className="bg-slate-900 border-amber-500/20 text-amber-100">
+                    <SelectValue placeholder="Selecione o tamanho" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="P">P</SelectItem>
+                    <SelectItem value="M">M</SelectItem>
+                    <SelectItem value="G">G</SelectItem>
+                    <SelectItem value="GG">GG</SelectItem>
+                    <SelectItem value="XL">XL</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="motorcycle_model" className="text-amber-400">Modelo da Moto</Label>
+                <Input
+                  id="motorcycle_model"
+                  value={formData.motorcycle_model}
+                  onChange={(e) => setFormData({...formData, motorcycle_model: e.target.value})}
+                  className="bg-slate-900 border-amber-500/20 text-amber-100"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="city" className="text-amber-400">Cidade</Label>
+                <Input
+                  id="city"
+                  value={formData.city}
+                  onChange={(e) => setFormData({...formData, city: e.target.value})}
+                  className="bg-slate-900 border-amber-500/20 text-amber-100"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="group" className="text-amber-400">Grupo/Equipe</Label>
+                <Input
+                  id="group"
+                  value={formData.group}
+                  onChange={(e) => setFormData({...formData, group: e.target.value})}
+                  className="bg-slate-900 border-amber-500/20 text-amber-100"
+                />
+              </div>
+
+              <Button 
+                type="submit" 
+                disabled={isSubmitting}
+                className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-3"
+              >
+                {isSubmitting ? 'Processando...' : 'Confirmar Inscrição'}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+// Lookup Component
+const Lookup = () => {
+  const [document, setDocument] = useState('');
+  const [eventId, setEventId] = useState('');
+  const [events, setEvents] = useState([]);
+  const [registration, setRegistration] = useState(null);
+  const [event, setEvent] = useState(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editData, setEditData] = useState({});
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const response = await axios.get(`${API}/events`);
+        setEvents(response.data);
+      } catch (error) {
+        console.error('Error fetching events:', error);
+      }
+    };
+    fetchEvents();
+  }, []);
+
+  const handleLookup = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await axios.get(`${API}/registrations/lookup/${document}?event_id=${eventId}`);
+      setRegistration(response.data.registration);
+      setEvent(response.data.event);
+      setEditData({
+        full_name: response.data.registration.full_name,
+        shirt_size: response.data.registration.shirt_size,
+        motorcycle_model: response.data.registration.motorcycle_model,
+        city: response.data.registration.city,
+        group: response.data.registration.group
+      });
+    } catch (error) {
+      toast({
+        title: "Inscrição não encontrada",
+        description: "Verifique o documento e evento selecionado.",
+        variant: "destructive",
+      });
+      setRegistration(null);
+      setEvent(null);
+    }
+  };
+
+  const handleUpdate = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.put(`${API}/registrations/${document}/${eventId}`, editData);
+      toast({
+        title: "Dados atualizados",
+        description: "Suas informações foram atualizadas com sucesso.",
+      });
+      setRegistration({...registration, ...editData});
+      setIsEditing(false);
+    } catch (error) {
+      toast({
+        title: "Erro ao atualizar",
+        description: "Não foi possível atualizar os dados.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 py-8">
+      <div className="container mx-auto px-4 max-w-2xl">
+        <h1 className="text-4xl font-bold text-amber-400 text-center mb-12">Consultar Inscrição</h1>
+        
+        <Card className="bg-slate-800 border-amber-500/20 mb-8">
+          <CardHeader>
+            <CardTitle className="text-amber-400">Buscar Inscrição</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleLookup} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="document" className="text-amber-400">Documento (CPF ou C.I.)</Label>
+                <Input
+                  id="document"
+                  value={document}
+                  onChange={(e) => setDocument(e.target.value)}
+                  required
+                  className="bg-slate-900 border-amber-500/20 text-amber-100"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="event" className="text-amber-400">Evento</Label>
+                <Select onValueChange={setEventId}>
+                  <SelectTrigger className="bg-slate-900 border-amber-500/20 text-amber-100">
+                    <SelectValue placeholder="Selecione o evento" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {events.map((event) => (
+                      <SelectItem key={event.id} value={event.id}>
+                        {event.title} - {new Date(event.date).toLocaleDateString('pt-BR')}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <Button type="submit" className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold">
+                Buscar Inscrição
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+
+        {registration && event && (
+          <Card className="bg-slate-800 border-amber-500/20">
+            <CardHeader>
+              <CardTitle className="text-amber-400">Inscrição Encontrada</CardTitle>
+              <div className="text-2xl font-bold text-amber-400">
+                #{registration.registration_number}
+              </div>
+            </CardHeader>
+            <CardContent>
+              {!isEditing ? (
+                <div className="space-y-4">
+                  <div><strong className="text-amber-400">Evento:</strong> <span className="text-amber-100">{event.title}</span></div>
+                  <div><strong className="text-amber-400">Nome:</strong> <span className="text-amber-100">{registration.full_name}</span></div>
+                  <div><strong className="text-amber-400">Documento:</strong> <span className="text-amber-100">{registration.document}</span></div>
+                  <div><strong className="text-amber-400">Tamanho da Camisa:</strong> <span className="text-amber-100">{registration.shirt_size}</span></div>
+                  <div><strong className="text-amber-400">Modelo da Moto:</strong> <span className="text-amber-100">{registration.motorcycle_model}</span></div>
+                  <div><strong className="text-amber-400">Cidade:</strong> <span className="text-amber-100">{registration.city}</span></div>
+                  <div><strong className="text-amber-400">Grupo:</strong> <span className="text-amber-100">{registration.group}</span></div>
+                  <div><strong className="text-amber-400">Valor:</strong> <span className="text-amber-100">R$ {event.price.toFixed(2)}</span></div>
+                  <div className="flex items-center space-x-2">
+                    <strong className="text-amber-400">Status:</strong>
+                    {registration.payment_status === 'paid' ? (
+                      <Badge className="bg-green-500/20 text-green-400 border-green-500/20">
+                        <CheckCircle size={16} className="mr-1" />
+                        Pago
+                      </Badge>
+                    ) : (
+                      <Badge className="bg-red-500/20 text-red-400 border-red-500/20">
+                        <XCircle size={16} className="mr-1" />
+                        Não Pago
+                      </Badge>
+                    )}
+                  </div>
+                  
+                  <Button 
+                    onClick={() => setIsEditing(true)}
+                    className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold mt-6"
+                  >
+                    Editar Dados
+                  </Button>
+                </div>
+              ) : (
+                <form onSubmit={handleUpdate} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="edit_name" className="text-amber-400">Nome Completo</Label>
+                    <Input
+                      id="edit_name"
+                      value={editData.full_name}
+                      onChange={(e) => setEditData({...editData, full_name: e.target.value})}
+                      className="bg-slate-900 border-amber-500/20 text-amber-100"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="edit_shirt" className="text-amber-400">Tamanho da Camisa</Label>
+                    <Select onValueChange={(value) => setEditData({...editData, shirt_size: value})} defaultValue={editData.shirt_size}>
+                      <SelectTrigger className="bg-slate-900 border-amber-500/20 text-amber-100">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="P">P</SelectItem>
+                        <SelectItem value="M">M</SelectItem>
+                        <SelectItem value="G">G</SelectItem>
+                        <SelectItem value="GG">GG</SelectItem>
+                        <SelectItem value="XL">XL</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="edit_moto" className="text-amber-400">Modelo da Moto</Label>
+                    <Input
+                      id="edit_moto"
+                      value={editData.motorcycle_model}
+                      onChange={(e) => setEditData({...editData, motorcycle_model: e.target.value})}
+                      className="bg-slate-900 border-amber-500/20 text-amber-100"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="edit_city" className="text-amber-400">Cidade</Label>
+                    <Input
+                      id="edit_city"
+                      value={editData.city}
+                      onChange={(e) => setEditData({...editData, city: e.target.value})}
+                      className="bg-slate-900 border-amber-500/20 text-amber-100"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="edit_group" className="text-amber-400">Grupo</Label>
+                    <Input
+                      id="edit_group"
+                      value={editData.group}
+                      onChange={(e) => setEditData({...editData, group: e.target.value})}
+                      className="bg-slate-900 border-amber-500/20 text-amber-100"
+                    />
+                  </div>
+                  
+                  <div className="flex gap-4">
+                    <Button 
+                      type="button"
+                      onClick={() => setIsEditing(false)}
+                      variant="outline"
+                      className="flex-1"
+                    >
+                      Cancelar
+                    </Button>
+                    <Button 
+                      type="submit"
+                      className="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold"
+                    >
+                      Salvar
+                    </Button>
+                  </div>
+                </form>
+              )}
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Public Registrations Component
+const PublicRegistrations = () => {
+  const [events, setEvents] = useState([]);
+  const [selectedEventId, setSelectedEventId] = useState('');
+  const [registrations, setRegistrations] = useState([]);
+
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const response = await axios.get(`${API}/events`);
+        setEvents(response.data);
+        if (response.data.length > 0) {
+          setSelectedEventId(response.data[0].id);
+        }
+      } catch (error) {
+        console.error('Error fetching events:', error);
+      }
+    };
+    fetchEvents();
+  }, []);
+
+  useEffect(() => {
+    if (selectedEventId) {
+      const fetchRegistrations = async () => {
+        try {
+          const response = await axios.get(`${API}/registrations/public/${selectedEventId}`);
+          setRegistrations(response.data);
+        } catch (error) {
+          console.error('Error fetching registrations:', error);
+        }
+      };
+      fetchRegistrations();
+    }
+  }, [selectedEventId]);
+
+  const selectedEvent = events.find(e => e.id === selectedEventId);
+
+  return (
+    <div className="min-h-screen bg-slate-950 py-8">
+      <div className="container mx-auto px-4">
+        <h1 className="text-4xl font-bold text-amber-400 text-center mb-12">Lista de Inscritos</h1>
+        
+        <div className="max-w-4xl mx-auto">
+          <Card className="bg-slate-800 border-amber-500/20 mb-6">
+            <CardHeader>
+              <CardTitle className="text-amber-400">Selecionar Evento</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Select onValueChange={setSelectedEventId} defaultValue={selectedEventId}>
+                <SelectTrigger className="bg-slate-900 border-amber-500/20 text-amber-100">
+                  <SelectValue placeholder="Selecione o evento" />
+                </SelectTrigger>
+                <SelectContent>
+                  {events.map((event) => (
+                    <SelectItem key={event.id} value={event.id}>
+                      {event.title} - {new Date(event.date).toLocaleDateString('pt-BR')}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </CardContent>
+          </Card>
+
+          {selectedEvent && (
+            <Card className="bg-slate-800 border-amber-500/20">
+              <CardHeader>
+                <CardTitle className="text-amber-400">{selectedEvent.title}</CardTitle>
+                <CardDescription className="text-amber-100">
+                  Total de inscritos: {registrations.length}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {registrations.length === 0 ? (
+                  <p className="text-amber-100 text-center py-8">Nenhuma inscrição encontrada para este evento.</p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b border-amber-500/20">
+                          <th className="text-left text-amber-400 pb-2">Nome</th>
+                          <th className="text-left text-amber-400 pb-2">Cidade</th>
+                          <th className="text-left text-amber-400 pb-2">Data</th>
+                          <th className="text-left text-amber-400 pb-2">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {registrations.map((reg, index) => (
+                          <tr key={index} className="border-b border-amber-500/10">
+                            <td className="text-amber-100 py-3">{reg.full_name}</td>
+                            <td className="text-amber-100 py-3">{reg.city}</td>
+                            <td className="text-amber-100 py-3">{reg.created_at}</td>
+                            <td className="py-3">
+                              {reg.payment_status === 'paid' ? (
+                                <CheckCircle className="text-green-400" size={20} />
+                              ) : (
+                                <XCircle className="text-red-400" size={20} />
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Admin Component
+const Admin = () => {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [loginData, setLoginData] = useState({ email: '', password: '' });
+  const [events, setEvents] = useState([]);
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [registrations, setRegistrations] = useState([]);
+  const { toast } = useToast();
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await axios.post(`${API}/admin/login`, loginData);
+      localStorage.setItem('admin_token', response.data.access_token);
+      axios.defaults.headers.common['Authorization'] = `Bearer ${response.data.access_token}`;
+      setIsLoggedIn(true);
+      toast({
+        title: "Login realizado",
+        description: "Bem-vindo ao painel administrativo.",
+      });
+    } catch (error) {
+      toast({
+        title: "Erro no login",
+        description: "Credenciais inválidas.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const fetchEvents = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/events`);
+      setEvents(response.data);
+    } catch (error) {
+      console.error('Error fetching events:', error);
+    }
+  };
+
+  const fetchRegistrations = async (eventId) => {
+    try {
+      const response = await axios.get(`${API}/admin/registrations/${eventId}`);
+      setRegistrations(response.data);
+    } catch (error) {
+      console.error('Error fetching registrations:', error);
+    }
+  };
+
+  const togglePaymentStatus = async (registrationId, currentStatus) => {
+    const newStatus = currentStatus === 'paid' ? 'not_paid' : 'paid';
+    try {
+      await axios.put(`${API}/admin/registrations/${registrationId}/payment?status=${newStatus}`);
+      toast({
+        title: "Status atualizado",
+        description: `Pagamento marcado como ${newStatus === 'paid' ? 'pago' : 'não pago'}.`,
+      });
+      if (selectedEvent) {
+        fetchRegistrations(selectedEvent.id);
+      }
+    } catch (error) {
+      toast({
+        title: "Erro",
+        description: "Não foi possível atualizar o status.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  useEffect(() => {
+    const token = localStorage.getItem('admin_token');
+    if (token) {
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      setIsLoggedIn(true);
+    }
+    if (isLoggedIn) {
+      fetchEvents();
+    }
+  }, [isLoggedIn]);
+
+  if (!isLoggedIn) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+        <Card className="w-full max-w-md bg-slate-800 border-amber-500/20">
+          <CardHeader>
+            <CardTitle className="text-amber-400 text-center">Login Administrativo</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-amber-400">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={loginData.email}
+                  onChange={(e) => setLoginData({...loginData, email: e.target.value})}
+                  required
+                  className="bg-slate-900 border-amber-500/20 text-amber-100"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-amber-400">Senha</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={loginData.password}
+                  onChange={(e) => setLoginData({...loginData, password: e.target.value})}
+                  required
+                  className="bg-slate-900 border-amber-500/20 text-amber-100"
+                />
+              </div>
+              
+              <Button type="submit" className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold">
+                Entrar
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-950 py-8">
+      <div className="container mx-auto px-4">
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-4xl font-bold text-amber-400">Painel Administrativo</h1>
+          <Button 
+            onClick={() => {
+              localStorage.removeItem('admin_token');
+              delete axios.defaults.headers.common['Authorization'];
+              setIsLoggedIn(false);
+            }}
+            variant="outline"
+          >
+            Sair
+          </Button>
+        </div>
+
+        <Tabs defaultValue="events" className="space-y-8">
+          <TabsList className="bg-slate-800 border-amber-500/20">
+            <TabsTrigger value="events" className="data-[state=active]:bg-amber-500 data-[state=active]:text-slate-900">Eventos</TabsTrigger>
+            <TabsTrigger value="registrations" className="data-[state=active]:bg-amber-500 data-[state=active]:text-slate-900">Inscrições</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="events">
+            <Card className="bg-slate-800 border-amber-500/20">
+              <CardHeader>
+                <CardTitle className="text-amber-400">Gerenciar Eventos</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {events.length === 0 ? (
+                  <p className="text-amber-100">Nenhum evento cadastrado.</p>
+                ) : (
+                  <div className="space-y-4">
+                    {events.map((event) => (
+                      <div key={event.id} className="bg-slate-900 p-4 rounded-lg border border-amber-500/20">
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <h3 className="text-amber-400 font-bold text-lg">{event.title}</h3>
+                            <p className="text-amber-100 text-sm">{event.description}</p>
+                            <div className="text-amber-200 text-sm mt-2">
+                              <span>Data: {new Date(event.date).toLocaleDateString('pt-BR')}</span> • 
+                              <span> Local: {event.location}</span> • 
+                              <span> Valor: R$ {event.price.toFixed(2)}</span>
+                            </div>
+                          </div>
+                          <Badge className={event.status === 'published' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'}>
+                            {event.status === 'published' ? 'Publicado' : 'Rascunho'}
+                          </Badge>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="registrations">
+            <div className="space-y-6">
+              <Card className="bg-slate-800 border-amber-500/20">
+                <CardHeader>
+                  <CardTitle className="text-amber-400">Selecionar Evento</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Select onValueChange={(eventId) => {
+                    const event = events.find(e => e.id === eventId);
+                    setSelectedEvent(event);
+                    fetchRegistrations(eventId);
+                  }}>
+                    <SelectTrigger className="bg-slate-900 border-amber-500/20 text-amber-100">
+                      <SelectValue placeholder="Selecione o evento" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {events.map((event) => (
+                        <SelectItem key={event.id} value={event.id}>
+                          {event.title} - {new Date(event.date).toLocaleDateString('pt-BR')}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </CardContent>
+              </Card>
+
+              {selectedEvent && (
+                <Card className="bg-slate-800 border-amber-500/20">
+                  <CardHeader>
+                    <CardTitle className="text-amber-400">Inscrições - {selectedEvent.title}</CardTitle>
+                    <CardDescription className="text-amber-100">
+                      Total: {registrations.length} inscrições
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {registrations.length === 0 ? (
+                      <p className="text-amber-100">Nenhuma inscrição encontrada.</p>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full">
+                          <thead>
+                            <tr className="border-b border-amber-500/20">
+                              <th className="text-left text-amber-400 pb-2">Nº</th>
+                              <th className="text-left text-amber-400 pb-2">Nome</th>
+                              <th className="text-left text-amber-400 pb-2">Cidade</th>
+                              <th className="text-left text-amber-400 pb-2">Moto</th>
+                              <th className="text-left text-amber-400 pb-2">Status</th>
+                              <th className="text-left text-amber-400 pb-2">Ação</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {registrations.map((reg) => (
+                              <tr key={reg.id} className="border-b border-amber-500/10">
+                                <td className="text-amber-100 py-3">{reg.registration_number}</td>
+                                <td className="text-amber-100 py-3">{reg.full_name}</td>
+                                <td className="text-amber-100 py-3">{reg.city}</td>
+                                <td className="text-amber-100 py-3">{reg.motorcycle_model}</td>
+                                <td className="py-3">
+                                  {reg.payment_status === 'paid' ? (
+                                    <Badge className="bg-green-500/20 text-green-400">Pago</Badge>
+                                  ) : (
+                                    <Badge className="bg-red-500/20 text-red-400">Não Pago</Badge>
+                                  )}
+                                </td>
+                                <td className="py-3">
+                                  <Button
+                                    size="sm"
+                                    onClick={() => togglePaymentStatus(reg.id, reg.payment_status)}
+                                    className={reg.payment_status === 'paid' 
+                                      ? 'bg-red-500 hover:bg-red-600' 
+                                      : 'bg-green-500 hover:bg-green-600'
+                                    }
+                                  >
+                                    {reg.payment_status === 'paid' ? 'Marcar como Não Pago' : 'Marcar como Pago'}
+                                  </Button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+};
+
+// Main App Component
 function App() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
   return (
     <div className="App">
       <BrowserRouter>
+        <Header isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          <Route path="/" element={<Home />} />
+          <Route path="/events" element={<Events />} />
+          <Route path="/register/:eventId" element={<Registration />} />
+          <Route path="/lookup" element={<Lookup />} />
+          <Route path="/registrations" element={<PublicRegistrations />} />
+          <Route path="/admin" element={<Admin />} />
         </Routes>
+        <Footer />
+        <Toaster />
       </BrowserRouter>
     </div>
   );
