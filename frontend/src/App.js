@@ -512,6 +512,15 @@ const Registration = () => {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {event.flyer_url && (
+              <div className="mb-6">
+                <img 
+                  src={event.flyer_url} 
+                  alt={`Flyer - ${event.title}`}
+                  className="w-full max-w-md mx-auto rounded-lg shadow-lg"
+                />
+              </div>
+            )}
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="full_name" className="text-amber-400">Nome Completo *</Label>
