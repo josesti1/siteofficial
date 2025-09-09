@@ -325,6 +325,15 @@ const Events = () => {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {events.map((event) => (
               <Card key={event.id} className="bg-slate-800 border-amber-500/20 hover:border-amber-500/40 transition-all duration-300 transform hover:scale-105">
+                {event.flyer_url && (
+                  <div className="relative h-64 overflow-hidden rounded-t-lg">
+                    <img 
+                      src={event.flyer_url} 
+                      alt={`Flyer - ${event.title}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
                 <CardHeader>
                   <CardTitle className="text-amber-400">{event.title}</CardTitle>
                   <CardDescription className="text-amber-100">{event.description}</CardDescription>
