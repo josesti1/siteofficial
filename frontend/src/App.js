@@ -1222,6 +1222,19 @@ const Admin = () => {
                         />
                       </div>
 
+                      <div className="space-y-2">
+                        <Label htmlFor="flyer_url" className="text-amber-400">URL do Flyer</Label>
+                        <Input
+                          id="flyer_url"
+                          type="url"
+                          value={eventForm.flyer_url}
+                          onChange={(e) => setEventForm({...eventForm, flyer_url: e.target.value})}
+                          placeholder="https://exemplo.com/flyer.jpg"
+                          className="bg-slate-900 border-amber-500/20 text-amber-100"
+                        />
+                        <p className="text-amber-200 text-sm">Cole a URL da imagem do flyer do evento</p>
+                      </div>
+
                       <div className="grid md:grid-cols-3 gap-4">
                         <div className="space-y-2">
                           <Label htmlFor="location" className="text-amber-400">Local</Label>
