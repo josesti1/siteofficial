@@ -319,13 +319,16 @@ async def get_public_registrations(event_id: str):
 async def get_payment_config():
     config = await db.payment_config.find_one()
     if not config:
-        # Return default config
+        # Return default config with correct format
         return {
-            "bank_name": "Banco do Brasil",
-            "account_number": "12345-6",
-            "account_holder": "Moto Trilha Barro Preto",
-            "pix_key": "jose85.sti57@gmail.com",
-            "instructions": "Envie o comprovante via WhatsApp após o pagamento."
+            "titular": "Jose Luis Floss Dresch",
+            "ci": "5206830",
+            "entidad": "Ueno Bank",
+            "numero_conta": "619675630",
+            "moneda": "GS",
+            "alias": "+595983837045",
+            "pix": "67 992146071",
+            "whatsapp": "+595983837045"
         }
     return PaymentConfig(**config)
 
