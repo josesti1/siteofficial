@@ -481,49 +481,19 @@ const Registration = () => {
               <div className="bg-slate-900 p-6 rounded-lg">
                 <h3 className="text-amber-400 font-bold text-lg mb-4">Instruções de Pagamento</h3>
                 
-                {/* Alerta especial com valor do número de inscrição */}
-                <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 mb-6">
-                  <div className="flex items-start space-x-3">
-                    <div className="text-amber-400 text-xl">⚠️</div>
-                    <div>
-                      <h4 className="text-amber-400 font-bold text-lg mb-3">Atenção – Pagamento da Inscrição</h4>
-                      <p className="text-amber-100 mb-4">
-                        No momento da inscrição, foi gerado um número sequencial exclusivo, que também define o valor exato a ser pago.
-                      </p>
-                      <div className="bg-amber-400/20 border border-amber-400/40 rounded p-4 mb-4">
-                        <div className="text-center">
-                          <div className="text-amber-100 text-sm mb-1">Seu número da inscrição:</div>
-                          <div className="text-amber-400 font-bold text-2xl">
-                            {registrationResult.registration_number}
-                          </div>
-                          <div className="text-amber-100 text-sm mt-1 mb-3">↓</div>
-                          <div className="text-amber-100 text-sm mb-1">Valor exato a pagar:</div>
-                          <div className="text-amber-400 font-bold text-2xl">
-                            Gs. {registrationResult.registration_number}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="bg-slate-800 border border-amber-500/20 rounded p-3 mb-4">
-                        <p className="text-amber-200 text-sm mb-2">
-                          <strong>Como funciona:</strong>
-                        </p>
-                        <p className="text-amber-100 text-sm mb-2">
-                          Cada inscrição gera automaticamente um número sequencial único que também define o valor exato a ser pago.
-                        </p>
-                        <p className="text-amber-100 text-sm">
-                          🔹 O número da inscrição e o valor da inscrição são o mesmo<br/>
-                          🔹 O que muda de um inscrito para outro é apenas o final (...001, ...002, ...003)<br/>
-                          🔹 Isso garante que cada pagamento seja único e fácil de identificar
-                        </p>
-                      </div>
-                      <div className="bg-red-500/10 border border-red-500/30 rounded p-3">
-                        <p className="text-red-200 text-sm">
-                          <strong>⚠️ Importante:</strong> Pague exatamente o valor informado. 
-                          Qualquer valor diferente pode atrasar a confirmação da sua inscrição.
-                        </p>
-                      </div>
-                    </div>
+                {/* Valor a pagar */}
+                <div className="bg-amber-400/20 border border-amber-400/40 rounded p-4 mb-6 text-center">
+                  <div className="text-amber-100 text-sm mb-1">Valor exato a pagar:</div>
+                  <div className="text-amber-400 font-bold text-3xl">
+                    ₲ {registrationResult.registration_number}
                   </div>
+                </div>
+                
+                {/* Mensagem simples */}
+                <div className="bg-amber-500/10 border border-amber-500/30 rounded p-4 mb-6">
+                  <p className="text-amber-100">
+                    🔹 Realize o pagamento no valor exato informado.
+                  </p>
                 </div>
                 
                 {/* Dados bancários */}
@@ -534,12 +504,6 @@ const Registration = () => {
                   <div><strong>Chave PIX:</strong> {paymentConfig.pix_key}</div>
                   <Separator className="bg-amber-500/20 my-4" />
                   <p>{paymentConfig.instructions}</p>
-                  <div className="bg-slate-800 border border-amber-500/20 rounded p-3 mt-4">
-                    <p className="text-amber-200 text-sm">
-                      <strong>Lembrete:</strong> Após o pagamento, guarde o comprovante e, se solicitado, 
-                      envie para a organização.
-                    </p>
-                  </div>
                 </div>
               </div>
 
