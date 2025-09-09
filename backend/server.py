@@ -339,9 +339,7 @@ async def admin_update_payment_status(registration_id: str, status: str, current
     return Registration(**updated_registration)
 
 @api_router.put("/admin/payment-config")
-async def admin_update_payment_config(config: PaymentConfig, current_admin=security):
-    await get_current_admin(current_admin)
-    
+async def admin_update_payment_config(config: PaymentConfig, current_admin=Depends(get_current_admin)):
     config_data = config.dict()
     config_data["id"] = str(uuid.uuid4())
     config_data["created_at"] = datetime.now(timezone.utc)
