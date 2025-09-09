@@ -496,14 +496,26 @@ const Registration = () => {
                   </p>
                 </div>
                 
-                {/* Dados bancários */}
-                <div className="space-y-3 text-amber-100">
-                  <div><strong>Banco:</strong> {paymentConfig.bank_name}</div>
-                  <div><strong>Conta:</strong> {paymentConfig.account_number}</div>
-                  <div><strong>Titular:</strong> {paymentConfig.account_holder}</div>
-                  <div><strong>Chave PIX:</strong> {paymentConfig.pix_key}</div>
+                {/* Dados bancários completos */}
+                <div className="bg-slate-800 border border-amber-500/20 rounded p-4">
+                  <h4 className="text-amber-400 font-bold text-lg mb-4">Dados Bancários</h4>
+                  <div className="space-y-2 text-amber-100">
+                    <div><strong>Titular:</strong> {paymentConfig.titular}</div>
+                    <div><strong>CI:</strong> {paymentConfig.ci}</div>
+                    <div><strong>Entidad:</strong> {paymentConfig.entidad}</div>
+                    <div><strong>N° de cuenta:</strong> {paymentConfig.numero_conta}</div>
+                    <div><strong>Moneda:</strong> {paymentConfig.moneda}</div>
+                    <div><strong>Alias:</strong> {paymentConfig.alias}</div>
+                    <div><strong>PIX:</strong> {paymentConfig.pix}</div>
+                  </div>
+                  
                   <Separator className="bg-amber-500/20 my-4" />
-                  <p>{paymentConfig.instructions}</p>
+                  
+                  <div className="bg-amber-500/10 border border-amber-500/30 rounded p-3">
+                    <p className="text-amber-200 text-sm font-semibold">
+                      📱 Enviar comprovante WhatsApp: {paymentConfig.whatsapp}
+                    </p>
+                  </div>
                 </div>
               </div>
 
