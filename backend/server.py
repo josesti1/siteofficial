@@ -132,22 +132,22 @@ async def get_current_admin(credentials: HTTPAuthorizationCredentials = Depends(
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid authentication")
 
-async def get_next_registration_value(event_id: str, base_price: float) -> float:
+async def get_next_registration_value(event_id: str, base_price: float) -> str:
     # Find the highest registration number for this event
     registrations = await db.registrations.find({"event_id": event_id}).to_list(length=None)
     
-    # Convert base price to integer (remove decimals)
-    base_value = int(base_price)
+    # Convert base price to integer (remove decimals) for the prefix
+    base_value = int(base_price / 1000)  # 250000 -> 250
     
     if not registrations:
-        # First registration: base_price + 1
-        return float(f"{base_value}.001")
+        # First registration: prefix.001
+        return f"{base_value}.001"
     
     # Extract numbers and find the highest sequential number
     numbers = []
     for reg in registrations:
         try:
-            # Split the registration number (e.g., "250000.002" -> ["250000", "002"])
+            # Split the registration number (e.g., "250.002" -> ["250", "002"])
             parts = reg["registration_number"].split(".")
             if len(parts) == 2 and parts[0] == str(base_value):
                 numbers.append(int(parts[1]))
@@ -155,29 +155,29 @@ async def get_next_registration_value(event_id: str, base_price: float) -> float
             continue
     
     if not numbers:
-        return float(f"{base_value}.001")
+        return f"{base_value}.001"
     
     # Next sequential number
     next_number = max(numbers) + 1
     
-    return float(f"{base_value}.{next_number:03d}")
+    return f"{base_value}.{next_number:03d}"
 
 async def generate_registration_number(event_id: str, base_price: float) -> str:
     # Find the highest registration number for this event
     registrations = await db.registrations.find({"event_id": event_id}).to_list(length=None)
     
-    # Convert base price to integer (remove decimals)
-    base_value = int(base_price)
+    # Convert base price to integer (remove decimals) for the prefix  
+    base_value = int(base_price / 1000)  # 250000 -> 250
     
     if not registrations:
-        # First registration: base_price + 1
+        # First registration: prefix.001
         return f"{base_value}.001"
     
     # Extract numbers and find the highest sequential number
     numbers = []
     for reg in registrations:
         try:
-            # Split the registration number (e.g., "250000.002" -> ["250000", "002"])
+            # Split the registration number (e.g., "250.002" -> ["250", "002"])
             parts = reg["registration_number"].split(".")
             if len(parts) == 2 and parts[0] == str(base_value):
                 numbers.append(int(parts[1]))
