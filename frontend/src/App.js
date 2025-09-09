@@ -926,6 +926,17 @@ const Admin = () => {
   const [events, setEvents] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [registrations, setRegistrations] = useState([]);
+  const [isCreatingEvent, setIsCreatingEvent] = useState(false);
+  const [isEditingEvent, setIsEditingEvent] = useState(false);
+  const [eventForm, setEventForm] = useState({
+    title: '',
+    description: '',
+    date: '',
+    location: '',
+    price: '',
+    prefix: '250',
+    status: 'published'
+  });
   const { toast } = useToast();
 
   const handleLogin = async (e) => {
@@ -964,6 +975,93 @@ const Admin = () => {
     } catch (error) {
       console.error('Error fetching registrations:', error);
     }
+  };
+
+  const handleCreateEvent = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.post(`${API}/admin/events`, {
+        ...eventForm,
+        price: parseFloat(eventForm.price)
+      });
+      toast({
+        title: "Evento criado",
+        description: "Evento criado com sucesso.",
+      });
+      setIsCreatingEvent(false);
+      setEventForm({
+        title: '',
+        description: '',
+        date: '',
+        location: '',
+        price: '',
+        prefix: '250',
+        status: 'published'
+      });
+      fetchEvents();
+    } catch (error) {
+      toast({
+        title: "Erro",
+        description: "Não foi possível criar o evento.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleEditEvent = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.put(`${API}/admin/events/${selectedEvent.id}`, {
+        ...eventForm,
+        price: parseFloat(eventForm.price)
+      });
+      toast({
+        title: "Evento atualizado",
+        description: "Evento atualizado com sucesso.",
+      });
+      setIsEditingEvent(false);
+      setSelectedEvent(null);
+      fetchEvents();
+    } catch (error) {
+      toast({
+        title: "Erro",
+        description: "Não foi possível atualizar o evento.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDeleteEvent = async (eventId) => {
+    if (window.confirm('Tem certeza que deseja excluir este evento?')) {
+      try {
+        await axios.delete(`${API}/admin/events/${eventId}`);
+        toast({
+          title: "Evento excluído",
+          description: "Evento excluído com sucesso.",
+        });
+        fetchEvents();
+      } catch (error) {
+        toast({
+          title: "Erro",
+          description: "Não foi possível excluir o evento.",
+          variant: "destructive",
+        });
+      }
+    }
+  };
+
+  const startEditEvent = (event) => {
+    setEventForm({
+      title: event.title,
+      description: event.description,
+      date: event.date,
+      location: event.location,
+      price: event.price.toString(),
+      prefix: event.prefix,
+      status: event.status
+    });
+    setSelectedEvent(event);
+    setIsEditingEvent(true);
   };
 
   const togglePaymentStatus = async (registrationId, currentStatus) => {
@@ -1064,37 +1162,182 @@ const Admin = () => {
           </TabsList>
 
           <TabsContent value="events">
-            <Card className="bg-slate-800 border-amber-500/20">
-              <CardHeader>
-                <CardTitle className="text-amber-400">Gerenciar Eventos</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {events.length === 0 ? (
-                  <p className="text-amber-100">Nenhum evento cadastrado.</p>
-                ) : (
-                  <div className="space-y-4">
-                    {events.map((event) => (
-                      <div key={event.id} className="bg-slate-900 p-4 rounded-lg border border-amber-500/20">
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <h3 className="text-amber-400 font-bold text-lg">{event.title}</h3>
-                            <p className="text-amber-100 text-sm">{event.description}</p>
-                            <div className="text-amber-200 text-sm mt-2">
-                              <span>Data: {new Date(event.date).toLocaleDateString('pt-BR')}</span> • 
-                              <span> Local: {event.location}</span> • 
-                              <span> Valor: R$ {event.price.toFixed(2)}</span>
-                            </div>
-                          </div>
-                          <Badge className={event.status === 'published' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'}>
-                            {event.status === 'published' ? 'Publicado' : 'Rascunho'}
-                          </Badge>
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h2 className="text-2xl font-bold text-amber-400">Gerenciar Eventos</h2>
+                <Button 
+                  onClick={() => setIsCreatingEvent(true)}
+                  className="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold"
+                >
+                  Criar Novo Evento
+                </Button>
+              </div>
+
+              {/* Create/Edit Event Form */}
+              {(isCreatingEvent || isEditingEvent) && (
+                <Card className="bg-slate-800 border-amber-500/20">
+                  <CardHeader>
+                    <CardTitle className="text-amber-400">
+                      {isCreatingEvent ? 'Criar Novo Evento' : 'Editar Evento'}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <form onSubmit={isCreatingEvent ? handleCreateEvent : handleEditEvent} className="space-y-4">
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="title" className="text-amber-400">Título</Label>
+                          <Input
+                            id="title"
+                            value={eventForm.title}
+                            onChange={(e) => setEventForm({...eventForm, title: e.target.value})}
+                            required
+                            className="bg-slate-900 border-amber-500/20 text-amber-100"
+                          />
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <Label htmlFor="date" className="text-amber-400">Data</Label>
+                          <Input
+                            id="date"
+                            type="date"
+                            value={eventForm.date}
+                            onChange={(e) => setEventForm({...eventForm, date: e.target.value})}
+                            required
+                            className="bg-slate-900 border-amber-500/20 text-amber-100"
+                          />
                         </div>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="description" className="text-amber-400">Descrição</Label>
+                        <Textarea
+                          id="description"
+                          value={eventForm.description}
+                          onChange={(e) => setEventForm({...eventForm, description: e.target.value})}
+                          required
+                          className="bg-slate-900 border-amber-500/20 text-amber-100"
+                        />
+                      </div>
+
+                      <div className="grid md:grid-cols-3 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="location" className="text-amber-400">Local</Label>
+                          <Input
+                            id="location"
+                            value={eventForm.location}
+                            onChange={(e) => setEventForm({...eventForm, location: e.target.value})}
+                            required
+                            className="bg-slate-900 border-amber-500/20 text-amber-100"
+                          />
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <Label htmlFor="price" className="text-amber-400">Preço (₲)</Label>
+                          <Input
+                            id="price"
+                            type="number"
+                            value={eventForm.price}
+                            onChange={(e) => setEventForm({...eventForm, price: e.target.value})}
+                            required
+                            className="bg-slate-900 border-amber-500/20 text-amber-100"
+                          />
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <Label htmlFor="prefix" className="text-amber-400">Prefixo Numeração</Label>
+                          <Input
+                            id="prefix"
+                            value={eventForm.prefix}
+                            onChange={(e) => setEventForm({...eventForm, prefix: e.target.value})}
+                            required
+                            className="bg-slate-900 border-amber-500/20 text-amber-100"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="status" className="text-amber-400">Status</Label>
+                        <Select onValueChange={(value) => setEventForm({...eventForm, status: value})} defaultValue={eventForm.status}>
+                          <SelectTrigger className="bg-slate-900 border-amber-500/20 text-amber-100">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="published">Publicado</SelectItem>
+                            <SelectItem value="draft">Rascunho</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div className="flex gap-4">
+                        <Button type="submit" className="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold">
+                          {isCreatingEvent ? 'Criar Evento' : 'Atualizar Evento'}
+                        </Button>
+                        <Button 
+                          type="button"
+                          onClick={() => {
+                            setIsCreatingEvent(false);
+                            setIsEditingEvent(false);
+                            setSelectedEvent(null);
+                          }}
+                          variant="outline"
+                        >
+                          Cancelar
+                        </Button>
+                      </div>
+                    </form>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Events List */}
+              <Card className="bg-slate-800 border-amber-500/20">
+                <CardHeader>
+                  <CardTitle className="text-amber-400">Eventos Cadastrados</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {events.length === 0 ? (
+                    <p className="text-amber-100">Nenhum evento cadastrado.</p>
+                  ) : (
+                    <div className="space-y-4">
+                      {events.map((event) => (
+                        <div key={event.id} className="bg-slate-900 p-4 rounded-lg border border-amber-500/20">
+                          <div className="flex justify-between items-start">
+                            <div className="flex-1">
+                              <h3 className="text-amber-400 font-bold text-lg">{event.title}</h3>
+                              <p className="text-amber-100 text-sm mb-2">{event.description}</p>
+                              <div className="text-amber-200 text-sm">
+                                <span>Data: {new Date(event.date).toLocaleDateString('pt-BR')}</span> • 
+                                <span> Local: {event.location}</span> • 
+                                <span> Valor: ₲ {event.price.toLocaleString('es-PY')}</span>
+                              </div>
+                            </div>
+                            <div className="flex items-center space-x-2 ml-4">
+                              <Badge className={event.status === 'published' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'}>
+                                {event.status === 'published' ? 'Publicado' : 'Rascunho'}
+                              </Badge>
+                              <Button
+                                size="sm"
+                                onClick={() => startEditEvent(event)}
+                                className="bg-blue-500 hover:bg-blue-600 text-white"
+                              >
+                                Editar
+                              </Button>
+                              <Button
+                                size="sm"
+                                onClick={() => handleDeleteEvent(event.id)}
+                                className="bg-red-500 hover:bg-red-600 text-white"
+                              >
+                                Excluir
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           <TabsContent value="registrations">
