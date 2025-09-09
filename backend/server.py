@@ -327,6 +327,17 @@ async def admin_delete_event(event_id: str, current_admin=Depends(get_current_ad
     if not existing_event:
         raise HTTPException(status_code=404, detail="Event not found")
     
+    # Check if event date has passed
+    from datetime import datetime
+    event_date = datetime.fromisoformat(existing_event["date"])
+    current_date = datetime.now()
+    
+    if event_date.date() >= current_date.date():
+        raise HTTPException(
+            status_code=400, 
+            detail="Cannot delete event before its date has passed. Events can only be deleted after completion."
+        )
+    
     # Check if there are registrations for this event
     registrations = await db.registrations.find({"event_id": event_id}).to_list(length=1)
     if registrations:
