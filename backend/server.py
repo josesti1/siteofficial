@@ -320,6 +320,20 @@ async def admin_update_event(event_id: str, event: EventCreate, current_admin=De
     updated_event = await db.events.find_one({"id": event_id})
     return Event(**updated_event)
 
+@api_router.delete("/admin/events/{event_id}")
+async def admin_delete_event(event_id: str, current_admin=Depends(get_current_admin)):
+    existing_event = await db.events.find_one({"id": event_id})
+    if not existing_event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    # Check if there are registrations for this event
+    registrations = await db.registrations.find({"event_id": event_id}).to_list(length=1)
+    if registrations:
+        raise HTTPException(status_code=400, detail="Cannot delete event with existing registrations")
+    
+    await db.events.delete_one({"id": event_id})
+    return {"message": "Event deleted successfully"}
+
 @api_router.get("/admin/registrations/{event_id}")
 async def admin_get_registrations(event_id: str, current_admin=Depends(get_current_admin)):
     registrations = await db.registrations.find({"event_id": event_id}).to_list(length=None)
