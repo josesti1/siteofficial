@@ -154,6 +154,7 @@ const Footer = () => {
 const Home = () => {
   const [events, setEvents] = useState([]);
   const [selectedImage, setSelectedImage] = useState(null);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -166,6 +167,42 @@ const Home = () => {
     };
     fetchEvents();
   }, []);
+
+  const openLightbox = (image, index) => {
+    setSelectedImage(image);
+    setSelectedImageIndex(index);
+  };
+
+  const closeLightbox = () => {
+    setSelectedImage(null);
+    setSelectedImageIndex(0);
+  };
+
+  const nextImage = () => {
+    const nextIndex = (selectedImageIndex + 1) % galleryImages.length;
+    setSelectedImageIndex(nextIndex);
+    setSelectedImage(galleryImages[nextIndex]);
+  };
+
+  const prevImage = () => {
+    const prevIndex = selectedImageIndex === 0 ? galleryImages.length - 1 : selectedImageIndex - 1;
+    setSelectedImageIndex(prevIndex);
+    setSelectedImage(galleryImages[prevIndex]);
+  };
+
+  // Handle keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (selectedImage) {
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowRight') nextImage();
+        if (e.key === 'ArrowLeft') prevImage();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [selectedImage, selectedImageIndex]);
 
   return (
     <div className="min-h-screen bg-slate-950">
