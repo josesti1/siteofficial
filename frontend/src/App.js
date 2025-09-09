@@ -935,7 +935,8 @@ const Admin = () => {
     location: '',
     price: '',
     prefix: '250',
-    status: 'published'
+    status: 'published',
+    flyer_url: ''
   });
   const { toast } = useToast();
 
