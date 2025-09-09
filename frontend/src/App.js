@@ -826,7 +826,7 @@ const Lookup = () => {
 // Public Registrations Component
 const PublicRegistrations = () => {
   const [events, setEvents] = useState([]);
-  const [selectedEventId, setSelectedEventId] = useState('');
+  const [selectedEvent, setSelectedEvent] = useState(null);
   const [registrations, setRegistrations] = useState([]);
 
   useEffect(() => {
@@ -834,8 +834,9 @@ const PublicRegistrations = () => {
       try {
         const response = await axios.get(`${API}/events`);
         setEvents(response.data);
+        // Automatically select the first/main event
         if (response.data.length > 0) {
-          setSelectedEventId(response.data[0].id);
+          setSelectedEvent(response.data[0]);
         }
       } catch (error) {
         console.error('Error fetching events:', error);
@@ -845,10 +846,10 @@ const PublicRegistrations = () => {
   }, []);
 
   useEffect(() => {
-    if (selectedEventId) {
+    if (selectedEvent) {
       const fetchRegistrations = async () => {
         try {
-          const response = await axios.get(`${API}/registrations/public/${selectedEventId}`);
+          const response = await axios.get(`${API}/registrations/public/${selectedEvent.id}`);
           setRegistrations(response.data);
         } catch (error) {
           console.error('Error fetching registrations:', error);
@@ -856,9 +857,7 @@ const PublicRegistrations = () => {
       };
       fetchRegistrations();
     }
-  }, [selectedEventId]);
-
-  const selectedEvent = events.find(e => e.id === selectedEventId);
+  }, [selectedEvent]);
 
   return (
     <div className="min-h-screen bg-slate-950 py-8">
@@ -866,32 +865,12 @@ const PublicRegistrations = () => {
         <h1 className="text-4xl font-bold text-amber-400 text-center mb-12">Lista de Inscritos</h1>
         
         <div className="max-w-4xl mx-auto">
-          <Card className="bg-slate-800 border-amber-500/20 mb-6">
-            <CardHeader>
-              <CardTitle className="text-amber-400">Selecionar Evento</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Select onValueChange={setSelectedEventId} defaultValue={selectedEventId}>
-                <SelectTrigger className="bg-slate-900 border-amber-500/20 text-amber-100">
-                  <SelectValue placeholder="Selecione o evento" />
-                </SelectTrigger>
-                <SelectContent>
-                  {events.map((event) => (
-                    <SelectItem key={event.id} value={event.id}>
-                      {event.title} - {new Date(event.date).toLocaleDateString('pt-BR')}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </CardContent>
-          </Card>
-
-          {selectedEvent && (
+          {selectedEvent ? (
             <Card className="bg-slate-800 border-amber-500/20">
               <CardHeader>
                 <CardTitle className="text-amber-400">{selectedEvent.title}</CardTitle>
                 <CardDescription className="text-amber-100">
-                  Total de inscritos: {registrations.length}
+                  {new Date(selectedEvent.date).toLocaleDateString('pt-BR')} • {selectedEvent.location} • Total de inscritos: {registrations.length}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -929,6 +908,10 @@ const PublicRegistrations = () => {
                 )}
               </CardContent>
             </Card>
+          ) : (
+            <div className="text-center text-amber-100">
+              <p className="text-xl">Nenhum evento disponível no momento.</p>
+            </div>
           )}
         </div>
       </div>
