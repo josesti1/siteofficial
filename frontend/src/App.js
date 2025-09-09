@@ -1055,14 +1055,30 @@ const Admin = () => {
   const handleDeleteEvent = async (eventId) => {
     if (window.confirm('Tem certeza que deseja excluir este evento?')) {
       try {
-        await axios.delete(`${API}/admin/events/${eventId}`);
+        const token = localStorage.getItem('admin_token');
+        if (!token) {
+          toast({
+            title: "Erro de autenticação",
+            description: "Token de acesso não encontrado. Faça login novamente.",
+            variant: "destructive",
+          });
+          return;
+        }
+        
+        await axios.delete(`${API}/admin/events/${eventId}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
         toast({
           title: "Evento excluído",
           description: "Evento excluído com sucesso.",
         });
         fetchEvents();
       } catch (error) {
-        const errorMessage = error.response?.data?.detail || "Não foi possível excluir o evento.";
+        console.error('Delete error:', error.response);
+        const errorMessage = error.response?.data?.detail || error.message || "Não foi possível excluir o evento.";
         toast({
           title: "Erro na exclusão",
           description: errorMessage,
